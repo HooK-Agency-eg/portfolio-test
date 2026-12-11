@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dashboard — SHAHIN VISUALS</title>
+<meta name="description" content="Visits and views.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Rubik:wght@400;500&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../admin.css">
+</head>
+<body data-page="dashboard">
+<header class="nav solid" id="nav">
+  <a class="brand" href="../../" id="brand">SHAHIN VISUALS</a>
+  <nav class="links" id="links" aria-label="Main">
+    <a href="../../" id="navhome">Home</a>
+    <a href="../../works/" id="navwork">Gallery</a>
+    <a href="../../about/" id="navabout">About</a>
+    <a href="../../#contact" id="navcontact">Contact</a>
+  </nav>
+  <div class="tools">
+    <button class="langbtn" id="langbtn" type="button" aria-label="Switch language">العربية</button>
+    <button class="iconbtn key" id="key" type="button" aria-label="Edit site" title="Edit site"></button>
+    <a class="pill" id="cta" href="../../#contact">Get in touch</a>
+  </div>
+</header>
+<main class="dash" id="dash">
+  <section class="dmain">
+    <div class="dhead">
+      <div>
+        <h1 id="dashtitle">Dashboard</h1>
+        <p class="dsub" id="dashhint">Visits and views, counted by the site itself.</p>
+      </div>
+      <div class="dacts">
+        <span class="dpill" id="dashrange"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg><span id="dashrangetext">Last 30 days</span></span>
+        <button class="dbtn" id="dashrefresh" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/></svg><span id="dashrefreshtext">Refresh numbers</span></button>
+      </div>
+    </div>
+    <div id="dashbody"></div>
+  </section>
+</main>
+<footer class="foot"><span class="credit" id="credit"></span></footer>
+<script src="../../init.js"></script>
+<script src="../../admin.js" defer></script>
+</body>
+</html>

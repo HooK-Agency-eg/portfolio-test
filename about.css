@@ -1,0 +1,54 @@
+/* ---------- about page ---------- */
+.abmain{padding-top:var(--nav)}
+.abhero{padding:26px 0 8px}
+.abheroinner{position:relative;min-height:clamp(380px,44vw,520px);display:flex;align-items:center}
+.abshape{position:absolute;inset-inline-end:7%;bottom:6%;width:min(38%,400px);height:88%;border-radius:46px;background:var(--o);z-index:0}
+/* the portrait is wider and taller than the shape, so he breaks out of it on one side and above it */
+.abcut{position:absolute;inset-inline-end:11%;bottom:0;margin:0;width:min(58%,660px);z-index:2}
+.abcut img{display:block;width:100%;height:auto;
+  -webkit-mask-image:linear-gradient(to bottom,#000 94%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom,#000 94%,rgba(0,0,0,0) 100%)}
+.abhello{position:relative;z-index:3;max-width:66%;padding:18px 0}
+.abeyebrow{display:inline-block;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--o);margin-bottom:14px}
+.abtitle{font-family:var(--display);font-weight:600;font-size:clamp(2.8rem,8.4vw,6.6rem);line-height:.88;letter-spacing:-.02em}
+.abintro{margin-top:22px;max-width:44ch;color:var(--dim);font-size:1rem;text-align:start}
+.absec{padding:60px 0 20px}
+.abbio{max-width:70ch;display:grid;gap:16px}
+.abbio p{color:rgba(246,242,236,.82);font-size:1rem;line-height:1.75;text-align:start}
+.abgrid2{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:56px}
+.abcol h2,.abskills h2,.abcontact h2,.abcardshead{font-family:var(--display);font-size:1.3rem;margin-bottom:18px}
+.ablist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ablist li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:baseline;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ablist .abwhen{font-size:.78rem;letter-spacing:.06em;color:var(--o);white-space:nowrap}
+.ablist b{display:block;font-weight:500;font-size:.95rem;text-align:start}
+.ablist small{display:block;color:var(--dim);font-size:.82rem;margin-top:3px;text-align:start}
+.abskills{margin-top:56px}
+.abbadges{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.abbadges li{border:1px solid var(--line);background:#121317;border-radius:14px;padding:11px 16px;font-size:.86rem;display:inline-flex;align-items:center;gap:9px}
+.abbadges li::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--o);display:inline-block}
+.abcontact{margin-top:56px}
+.abcontactlist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.abcontactlist li{display:flex;align-items:center;gap:12px;font-size:.95rem;color:rgba(246,242,236,.85)}
+.abcontactlist svg{width:17px;height:17px;fill:none;stroke:var(--o);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.abcontactlist a:hover{color:var(--o)}
+.abband{margin:56px 0 0;border-radius:26px;overflow:hidden;background:#121317}
+.abband img{display:block;width:100%;height:clamp(220px,26vw,320px);object-fit:contain;object-position:50% 50%}
+.abcards{margin-top:56px}
+.abcardrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.abcard{display:grid;gap:10px;justify-items:center;text-align:center;padding:24px 14px;border-radius:22px;background:#121317;border:1px solid var(--line);transition:transform .2s,border-color .2s,background .2s}
+.abcard:hover{transform:translateY(-3px);border-color:var(--o);background:#17181d}
+.abcard .abico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(254,80,45,.14);color:var(--o)}
+.abcard .abico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.abcard b{font-family:var(--display);font-size:.9rem;font-weight:500}
+@media (max-width:900px){
+  .abgrid2{grid-template-columns:1fr;gap:34px}
+  .abcardrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .abheroinner{min-height:0;display:grid;gap:0;padding-bottom:10px}
+  .abshape{position:relative;inset:auto;width:100%;height:auto;padding-top:56%;border-radius:32px;order:2}
+  .abcut{position:relative;inset:auto;width:78%;margin:auto;order:2;margin-top:-42%;z-index:2}
+  .abhello{max-width:none;order:1;padding:6px 0 18px}
+  .abtitle{font-size:clamp(2.4rem,13vw,3.6rem)}
+  .ablist li{grid-template-columns:80px minmax(0,1fr);gap:10px}
+}

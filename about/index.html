@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>About — SHAHIN VISUALS</title>
+<meta name="description" content="About the editor: the bio, the education, the experience, the tools and how to reach him.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function(){try{if(localStorage.getItem('pf_lang')==='ar'){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&display=swap';document.head.appendChild(l);}}catch(e){}})();
+</script>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../about.css">
+</head>
+<body class="aboutpage">
+
+<header class="nav solid" id="nav">
+  <a class="brand" id="brand" href="../">SHAHIN VISUALS</a>
+  <nav class="links" id="links" aria-label="Main">
+    <a href="../" id="navhome">Home</a>
+    <a href="../works/" id="navgallery">Gallery</a>
+    <a href="../about/" id="navabout" aria-current="page">About</a>
+    <a href="../#contact" id="navcontact">Contact</a>
+  </nav>
+  <div class="tools">
+    <button class="langbtn" id="langbtn" type="button" aria-label="Switch language">العربية</button>
+    <button class="iconbtn key" id="key" type="button" aria-label="Edit site" title="Edit site"></button>
+    <a class="pill" id="cta" href="../#contact">Get in touch</a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>
+  </div>
+</header>
+
+<main class="abmain">
+  <section class="abhero" aria-label="About">
+    <div class="wrap abheroinner">
+      <div class="abshape" aria-hidden="true"></div>
+      <figure class="abcut"><img id="abhero" src="../img/about-hero.png" alt="" width="584" height="383"></figure>
+      <div class="abhello">
+        <span class="abeyebrow" id="abeyebrow">About</span>
+        <h1 class="abtitle" id="abhello">HELLO.</h1>
+        <p class="abintro" id="abintro"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="absec wrap">
+    <div class="abbio" id="abbio"></div>
+    <div class="abgrid2">
+      <div class="abcol">
+        <h2 id="abeduh">Education</h2>
+        <ul class="ablist" id="abedu"></ul>
+      </div>
+      <div class="abcol">
+        <h2 id="abexph">Working experience</h2>
+        <ul class="ablist" id="abexp"></ul>
+      </div>
+    </div>
+
+    <div class="abskills">
+      <h2 id="abskillsh">Software skill</h2>
+      <ul class="abbadges" id="abskills"></ul>
+    </div>
+
+    <div class="abcontact">
+      <h2 id="abcontacth">Let's work together</h2>
+      <ul class="abcontactlist" id="abcontact"></ul>
+    </div>
+
+    <figure class="abband"><img id="abband" src="../img/about-band.png" alt="" width="1100" height="446"></figure>
+
+    <div class="abcards">
+      <h2 class="abcardshead" id="abcardsh">What I work on</h2>
+      <div class="abcardrow" id="abcards"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span class="credit" id="credit"></span></footer>
+
+<script src="../init.js"></script>
+<script src="../about.js" defer></script>
+</body>
+</html>
