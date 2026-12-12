@@ -713,16 +713,20 @@
     const fetchMeta = async link => {
       if (!apiUrl()) return;
       const my = ++metaSeq;
+      const note = w.querySelector('#estate');
+      if (note) note.textContent = T('Fetching video info…', 'بيجيب بيانات الفيديو…');
       let d = null;
-      try { d = await api('/api/admin/meta', 'POST', { url: link }); } catch (e) { return; }
+      try { d = await api('/api/admin/meta', 'POST', { url: link }); } catch (e) {
+        if (note) note.textContent = T('Could not reach the server — try again.', 'مقدرش يوصل للسيرفر — جرب تاني.');
+        return;
+      }
       if (my !== metaSeq) return;
       const empty = !d || (!d.title && !d.titleAr && !d.subtitle && !d.subtitleAr && !d.duration);
       if (!d || !d.ok || empty) {
-        /* say it plainly instead of leaving him guessing */
-        const note = w.querySelector('#estate');
-        if (note && !note.textContent.trim()) note.textContent = T('That link gave no title, description or duration to fill.', 'اللينك ده مفيهوش عنوان أو وصف أو مدة تتسحب.');
+        if (note) note.textContent = T('That link gave no title, description or duration to fill.', 'اللينك ده مفيهوش عنوان أو وصف أو مدة تتسحب.');
         return;
       }
+      if (note) note.textContent = T('Info filled from the video link.', 'البيانات اتملت من لينك الفيديو.');
       fillOne('f-title', d.title);
       fillOne('f-title-ar', d.titleAr);
       fillOne('f-sub', d.subtitle);
@@ -735,15 +739,17 @@
       paintCard();
     };
     const vField = w.querySelector('#f-video');
-    vField.addEventListener('input', () => {
+    const triggerFetch = () => {
       clearTimeout(posterTimer);
       clearTimeout(metaTimer);
       const u = vField.value.trim();
       if (!/^https?:\/\//i.test(u)) return;
       metaTimer = setTimeout(() => fetchMeta(u), 900);
-      if (w.querySelector('#f-img').value) return;   /* he picked a poster himself: leave it */
+      if (w.querySelector('#f-img').value) return;
       posterTimer = setTimeout(() => fetchPoster(u), 900);
-    });
+    };
+    vField.addEventListener('input', triggerFetch);
+    vField.addEventListener('paste', () => setTimeout(triggerFetch, 50));
     w.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { if (grab().title) touched(); closeIt(); });
     w.addEventListener('click', e => { if (e.target === w) { if (grab().title) touched(); closeIt(); } });
     w.querySelector('#clearimg').onclick = () => { w.querySelector('#f-img').value = ''; w.querySelector('#pick').innerHTML = '<span class="ph">' + esc(T('Poster frame', 'صورة الغلاف')) + '</span>'; touched(); };

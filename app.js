@@ -726,11 +726,12 @@ const UI = {
     let node = null;
     if (v.type === 'video') {
       node = document.createElement('video');
-      node.src = fileSrc(v); node.muted = true; node.loop = true; node.autoplay = true; node.playsInline = true;
-      node.setAttribute('muted', ''); node.setAttribute('playsinline', '');
-      node.play().catch(() => {});
+      node.src = fileSrc(v); node.loop = true; node.autoplay = true; node.playsInline = true;
+      node.setAttribute('playsinline', '');
+      node.muted = !soundOn; if (!soundOn) node.setAttribute('muted', '');
+      node.play().catch(() => { node.muted = true; node.setAttribute('muted', ''); node.play().catch(() => {}); });
     } else {
-      const src = autoSrc(v);
+      const src = autoSrc(v, soundOn);
       if (!src) return false;
       node = document.createElement('iframe');
       node.src = src; node.setAttribute('scrolling', 'no'); node.setAttribute('tabindex', '-1');
@@ -815,20 +816,17 @@ const UI = {
     if (v.type === 'video') {
       node = document.createElement('video');
       node.src = fileSrc(v); node.muted = true; node.loop = true; node.autoplay = true; node.playsInline = true;
+      node.controls = true;
       node.setAttribute('muted', ''); node.setAttribute('playsinline', '');
-      node.className = 'cardvideo'; node.setAttribute('aria-hidden', 'true');
-      node.setAttribute('preload', 'auto');
-      /* always starts muted so the picture moves on its own; sound follows the first tap */
+      node.className = 'cardvideo'; node.setAttribute('preload', 'auto');
       node.muted = true; node.setAttribute('muted', '');
       const go = () => {
         node.play().then(() => {
-          /* the page has already been touched, so the sound may go on without another tap */
           if (soundOn) { node.muted = false; node.removeAttribute('muted'); node.play().catch(() => {}); }
         }).catch(() => {});
       };
       go();
       node.addEventListener('canplay', go, { once: true });
-      /* no poster on the item: keep the frame it is playing so the card is never blank */
       if (!it.image) {
         const snap = () => stillFrom(node, it);
         node.addEventListener('loadeddata', snap, { once: true });
@@ -839,9 +837,10 @@ const UI = {
       if (!src) return;
       node = document.createElement('iframe');
       node.className = 'cardvideo'; node.src = src;
-      node.setAttribute('aria-hidden', 'true'); node.setAttribute('tabindex', '-1'); node.setAttribute('scrolling', 'no');
+      node.setAttribute('scrolling', 'no');
       if (v.provider) node.dataset.prov = v.provider;
-      node.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
+      node.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      node.setAttribute('allowfullscreen', '');
     }
     center.appendChild(node);
     center.classList.add('playing');
@@ -1057,14 +1056,9 @@ const UI = {
     /* a file tells us its real shape when it loads; an embed can only be trusted for portrait/wide */
     state.lbRatio = 0;
     const poster = posterOf(it);
-    if (v.type === 'iframe' && poster) {
-      /* a link's player paints its own grey cover before it starts, so the enlarged view opens on the
-         real still instead, sized by that still's own pixels, with the player loaded on a press */
+    if (v.type === 'iframe' && poster && v.provider !== 'facebook') {
       $('lbvideo').innerHTML = '<div class="lbcover"><img alt="' + esc(IT(it, 'title')) + '" src="' + esc(asset(poster)) + '">' +
         '<button class="lbplay" type="button" aria-label="' + esc(isAr() ? 'شغّل' : 'Play') + '">' + PLAY + '</button></div>';
-      const im = $('lbvideo').querySelector('img');
-      /* the frame is the player's own shape, and the poster fills it: a vertical still never sits
-         in a wide frame with bars down the sides */
       sizeLightbox(embedRatio(it, v));
       $('lbvideo').querySelector('.lbplay').onclick = () => {
         const playSrc = autoSrc(v, true) || v.src;

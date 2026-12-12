@@ -83,5 +83,12 @@
 
 <script src="../init.js"></script>
 <script src="../about.js" defer></script>
+<script>
+document.getElementById('key').addEventListener('click',function(){
+  if(document.querySelector('script[src$="admin.js"]'))return;
+  var l=document.createElement('link');l.rel='stylesheet';l.href='../admin.css';document.head.appendChild(l);
+  var s=document.createElement('script');s.src='../admin.js';s.defer=true;document.body.appendChild(s);
+},{once:true});
+</script>
 </body>
 </html>
