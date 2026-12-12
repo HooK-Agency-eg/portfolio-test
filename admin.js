@@ -595,7 +595,7 @@
     const f = w.querySelector('form');
     const val = id => w.querySelector('#' + id).value.trim();
     const grab = () => ({
-      id: it.id || ('i' + Date.now().toString(36)), label: val('f-label'), title: val('f-title'), subtitle: val('f-sub'),
+      id: it.id || ('i' + Date.now().toString(36)), created: it.created || new Date().toISOString(), label: val('f-label'), title: val('f-title'), subtitle: val('f-sub'),
       image: val('f-img'), video: val('f-video'), link: val('f-link'), duration: val('f-dur'),
       published: val('f-pub') === '1',
       category: (() => { const sel = w.querySelector('#f-cat'); return sel && sel.value !== '__new' ? sel.value : ''; })(),

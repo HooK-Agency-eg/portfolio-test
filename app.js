@@ -105,7 +105,7 @@ const UI = {
     return new URL(v.replace(/^\.?\//, ''), SITE_ROOT).href;
   };
 
-  const state = { active: 0, pos: 0, items: [], cards: [], bgIdx: 0, timer: null, lang: 'en', autoTimer: null };
+  const state = { active: 0, pos: 0, items: [], cards: [], bgIdx: 0, timer: null, lang: 'en' };
 
   try { state.lang = localStorage.getItem('pf_lang') === 'ar' ? 'ar' : 'en'; } catch (e) {}
   const isAr = () => state.lang === 'ar';
@@ -149,10 +149,10 @@ const UI = {
         src: 'https://www.facebook.com/plugins/video.php?href=' + enc('https://www.facebook.com/reel/' + id + '/') + '&show_text=false&autoplay=1&width=1280' };
       return { kind: 'needs-resolve', provider: 'facebook', name: 'Facebook', nameAr: 'فيسبوك', src: t };
     }
-    /* instagram: /p/<code>/, /reel/<code>/ and /tv/<code>/ embed directly */
+    /* instagram: /p/<code>/, /reel/<code>/ and /tv/<code>/ — embed with the platform's own script */
     const ig = t.match(/instagram\.com\/(p|reel|tv)\/([\w-]+)/i);
     if (ig) return { kind: 'embed', type: 'iframe', provider: 'instagram', name: 'Instagram', nameAr: 'إنستجرام', ratio: 'portrait',
-      src: 'https://www.instagram.com/' + ig[1].toLowerCase() + '/' + ig[2] + '/embed/' };
+      src: 'https://www.instagram.com/' + ig[1].toLowerCase() + '/' + ig[2] + '/embed/captioned/' };
     if (/instagram\.com|instagr\.am/i.test(t)) return { kind: 'needs-resolve', provider: 'instagram', name: 'Instagram', nameAr: 'إنستجرام', src: t };
     /* tiktok: /@user/video/<id> embeds directly */
     const tt = t.match(/tiktok\.com\/(?:@[\w.]+\/video\/|v\/)(\d{6,})/i);
@@ -608,21 +608,7 @@ const UI = {
             : '<span class="nofr" aria-hidden="true">' + PLAY + '</span>') +
           (plays(pv) ? '<span class="playbadge" aria-hidden="true">' + PLAY + '</span>' : '') +
           reachRow(it);
-        /* the card is tall by default: his work is vertical reels, so an item that does not say
-           what shape it is gets a 9:16 card. An item that declares its ratio keeps it, and a
-           vertical still keeps its own shape; a landscape or square still is cropped into the tall
-           card instead of turning the slider landscape. */
-        const ar0 = ratioOf(it);
-        card.style.aspectRatio = String(ar0 || .5625);
-        const im0 = card.querySelector('img');
-        if (im0) {
-          const fit = () => {
-            if (ar0 || !im0.naturalWidth || !im0.naturalHeight) return;
-            const r = im0.naturalWidth / im0.naturalHeight;
-            if (r > 0 && r <= .85) card.style.aspectRatio = r.toFixed(4);
-          };
-          if (im0.complete && im0.naturalWidth) fit(); else im0.addEventListener('load', fit);
-        }
+        card.style.aspectRatio = '0.5625';
         card.addEventListener('click', e => {
           if (card.classList.contains('center') && card.classList.contains('playing')) {
             const vid = card.querySelector('video.cardvideo');
@@ -977,6 +963,16 @@ const UI = {
 
   /* ---------- lightbox ---------- */
   let lastFocus = null;
+  function loadIGEmbed() {
+    if (document.querySelector('script[src*="instagram.com/embed"]')) {
+      if (window.instgrm) window.instgrm.Embeds.process();
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://www.instagram.com/embed.js';
+    s.async = true;
+    document.head.appendChild(s);
+  }
   function openBox(it) {
     lastFocus = document.activeElement;
     $('lbcaption').textContent = IT(it, 'title') || '';
@@ -1060,7 +1056,8 @@ const UI = {
     /* a file tells us its real shape when it loads; an embed can only be trusted for portrait/wide */
     state.lbRatio = 0;
     const poster = posterOf(it);
-    if (v.type === 'iframe' && poster && v.provider !== 'facebook') {
+    if (v.provider === 'instagram') loadIGEmbed();
+    if (v.type === 'iframe' && poster && v.provider !== 'facebook' && v.provider !== 'instagram') {
       $('lbvideo').innerHTML = '<div class="lbcover"><img alt="' + esc(IT(it, 'title')) + '" src="' + esc(asset(poster)) + '">' +
         '<button class="lbplay" type="button" aria-label="' + esc(isAr() ? 'شغّل' : 'Play') + '">' + PLAY + '</button></div>';
       sizeLightbox(embedRatio(it, v));
@@ -1215,21 +1212,8 @@ const UI = {
   }
 
   function wire() {
-    $('prev').addEventListener('click', () => { setActive(state.active - 1); resetAuto(); });
-    $('next').addEventListener('click', () => { setActive(state.active + 1); resetAuto(); });
-    function resetAuto() {
-      clearInterval(state.autoTimer);
-      if (reduce.matches) return;
-      state.autoTimer = setInterval(() => {
-        if (document.hidden) return;
-        const hero = $('hero');
-        if (!hero) return;
-        const r = hero.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > innerHeight) return;
-        setActive(state.active + 1);
-      }, 5000);
-    }
-    resetAuto();
+    $('prev').addEventListener('click', () => setActive(state.active - 1));
+    $('next').addEventListener('click', () => setActive(state.active + 1));
     $('langbtn').addEventListener('click', () => setLang(isAr() ? 'en' : 'ar'));
     $('lbclose').addEventListener('click', closeLB);
     $('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') closeLB(); });
@@ -1245,7 +1229,7 @@ const UI = {
     hero.addEventListener('pointerup', e => {
       if (!tracking) return; tracking = false;
       const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.6) { setActive(state.active + (dx < 0 ? 1 : -1)); resetAuto(); }
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.6) setActive(state.active + (dx < 0 ? 1 : -1));
     }, { passive: true });
 
     const burger = $('burger'), links = $('links');
