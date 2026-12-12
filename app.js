@@ -105,7 +105,7 @@ const UI = {
     return new URL(v.replace(/^\.?\//, ''), SITE_ROOT).href;
   };
 
-  const state = { active: 0, pos: 0, items: [], cards: [], bgIdx: 0, timer: null, lang: 'en' };
+  const state = { active: 0, pos: 0, items: [], cards: [], bgIdx: 0, timer: null, lang: 'en', autoTimer: null };
 
   try { state.lang = localStorage.getItem('pf_lang') === 'ar' ? 'ar' : 'en'; } catch (e) {}
   const isAr = () => state.lang === 'ar';
@@ -623,9 +623,13 @@ const UI = {
           };
           if (im0.complete && im0.naturalWidth) fit(); else im0.addEventListener('load', fit);
         }
-        /* the slider does not open the enlarged view: a tap there only moves the slider. The
-           gallery grid is where a card is meant to open. */
-        card.addEventListener('click', e => { e.preventDefault(); });
+        card.addEventListener('click', e => {
+          if (card.classList.contains('center') && card.classList.contains('playing')) {
+            const vid = card.querySelector('video.cardvideo');
+            if (vid && (e.target === vid || e.target.closest('.cardvideo'))) return;
+          }
+          e.preventDefault();
+        });
         fan.appendChild(card); state.cards.push(card);
       }
     }
@@ -1211,8 +1215,21 @@ const UI = {
   }
 
   function wire() {
-    $('prev').addEventListener('click', () => setActive(state.active - 1));
-    $('next').addEventListener('click', () => setActive(state.active + 1));
+    $('prev').addEventListener('click', () => { setActive(state.active - 1); resetAuto(); });
+    $('next').addEventListener('click', () => { setActive(state.active + 1); resetAuto(); });
+    function resetAuto() {
+      clearInterval(state.autoTimer);
+      if (reduce.matches) return;
+      state.autoTimer = setInterval(() => {
+        if (document.hidden) return;
+        const hero = $('hero');
+        if (!hero) return;
+        const r = hero.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        setActive(state.active + 1);
+      }, 5000);
+    }
+    resetAuto();
     $('langbtn').addEventListener('click', () => setLang(isAr() ? 'en' : 'ar'));
     $('lbclose').addEventListener('click', closeLB);
     $('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') closeLB(); });
@@ -1228,7 +1245,7 @@ const UI = {
     hero.addEventListener('pointerup', e => {
       if (!tracking) return; tracking = false;
       const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.6) setActive(state.active + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.6) { setActive(state.active + (dx < 0 ? 1 : -1)); resetAuto(); }
     }, { passive: true });
 
     const burger = $('burger'), links = $('links');

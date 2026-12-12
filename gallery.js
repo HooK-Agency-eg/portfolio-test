@@ -251,7 +251,7 @@
     /* the newest reach date on show, so the numbers are never presented as live when they are not */
     const stamp = G.el.querySelector('#gstamp');
     const upd = list.slice(0, cut).map(i => (i.stats || {}).updated).filter(Boolean).sort().pop();
-    if (stamp) { stamp.hidden = !upd; stamp.textContent = upd ? w.updated + ': ' + upd.slice(0, 10) : ''; }
+    if (stamp) { const isAdmin = document.body.classList.contains('abar-on'); stamp.hidden = !upd || !isAdmin; stamp.textContent = upd ? w.updated + ': ' + upd.slice(0, 10) : ''; }
 
     /* chips and density reflect the current choice without a rebuild */
     G.el.querySelectorAll('[data-cat]').forEach(b => {
