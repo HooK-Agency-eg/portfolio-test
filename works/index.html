@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>All the work — SHAHIN VISUALS</title>
+<meta name="description" content="Every edit: ads, campaigns, long form, colour and sound.">
+<meta name="theme-color" content="#0b0c0e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="All the work — SHAHIN VISUALS">
+<meta property="og:description" content="Every edit: ads, campaigns, long form, colour and sound.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script>/* the language is chosen before the first paint: no flash of the wrong direction */
+(function(){try{var l=localStorage.getItem('pf_lang')==='ar'?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';}catch(e){}})();
+</script>
+<link rel="preload" href="../fonts/rubik-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/poppins-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/gallery.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+</head>
+<body data-page="works">
+
+<a class="skip" href="#main">Skip to the work</a>
+
+<header class="nav site-nav solid" id="nav">
+  <a class="brand" href="../" id="brand">SHAHIN VISUALS</a>
+  <nav class="links" id="links" aria-label="Main">
+    <a href="../" id="navwork">Home</a>
+    <a href="./" id="navgallery" aria-current="page">Gallery</a>
+    <a href="../about/" id="navabout">About</a>
+    <a href="../#contact" id="navcontact" data-sec="contact">Contact</a>
+  </nav>
+  <div class="tools">
+    
+    <button class="langbtn" id="langbtn" type="button" aria-label="Switch language" lang="ar">العربية</button>
+    <button class="iconbtn key" id="key" type="button" aria-label="Edit site" title="Edit site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21"/><path d="M17.5 12v3.2"/><path d="M20.5 12v2.4"/></svg></button>
+    <a class="pill" id="cta" href="../#contact">Get in touch</a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="sec far workpage" id="work" aria-labelledby="worktitle">
+    <div class="wrap">
+      <div class="sechead">
+        <h1 id="worktitle">All the work</h1>
+      </div>
+      <div class="gallery" id="gallery"></div>
+      <a class="gback" id="gback" href="../">← Back to the site</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span class="credit" id="credit"></span></footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lbinner" role="dialog" aria-modal="true" aria-label="Video">
+    <button class="lbclose" id="lbclose" type="button" aria-label="Close"></button>
+    <div class="lbvideo" id="lbvideo"></div>
+    <p class="lbcaption" id="lbcaption"></p>
+  </div>
+</div>
+
+<script src="../init.js" defer></script>
+<script src="../gallery.js" defer></script>
+<script src="../app.js" defer></script>
+<script src="../assets/js/motion.js" defer></script>
+<script>
+/* the panel loads only when the key is pressed, so a visitor never downloads it */
+document.getElementById('key').addEventListener('click',function(){
+  if(document.querySelector('script[src$="admin.js"]'))return;
+  var k=this;
+  var l=document.createElement('link');l.rel='stylesheet';l.href='../admin.css';document.head.appendChild(l);
+  var s=document.createElement('script');s.src='../admin.js';document.body.appendChild(s);
+  s.onload=function(){k.click();};
+});
+</script>
+</body>
+</html>

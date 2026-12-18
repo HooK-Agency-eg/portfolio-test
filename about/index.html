@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>About — SHAHIN VISUALS</title>
+<meta name="description" content="About the editor: the bio, the education, the experience, the tools and how to reach him.">
+<meta name="theme-color" content="#0b0c0e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About — SHAHIN VISUALS">
+<meta property="og:description" content="About the editor: the bio, the education, the experience, the tools and how to reach him.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script>/* the language is chosen before the first paint: no flash of the wrong direction */
+(function(){try{var l=localStorage.getItem('pf_lang')==='ar'?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';}catch(e){}})();
+</script>
+<link rel="preload" href="../fonts/rubik-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/poppins-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/about.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+</head>
+<body class="aboutpage" data-page="about">
+
+<a class="skip" href="#main">Skip to the work</a>
+
+<header class="nav site-nav solid" id="nav">
+  <a class="brand" href="../" id="brand">SHAHIN VISUALS</a>
+  <nav class="links" id="links" aria-label="Main">
+    <a href="../" id="navwork">Home</a>
+    <a href="../works/" id="navgallery">Gallery</a>
+    <a href="./" id="navabout" aria-current="page">About</a>
+    <a href="../#contact" id="navcontact" data-sec="contact">Contact</a>
+  </nav>
+  <div class="tools">
+    
+    <button class="langbtn" id="langbtn" type="button" aria-label="Switch language" lang="ar">العربية</button>
+    <button class="iconbtn key" id="key" type="button" aria-label="Edit site" title="Edit site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21"/><path d="M17.5 12v3.2"/><path d="M20.5 12v2.4"/></svg></button>
+    <a class="pill" id="cta" href="../#contact">Get in touch</a>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="abmain" id="main" tabindex="-1">
+  <section class="abhero" aria-labelledby="abhello">
+    <div class="wrap abheroinner">
+      <div class="abshape" aria-hidden="true"></div>
+      <figure class="abcut"><img id="abhero" src="../img/about-hero.png" alt="" width="584" height="383" loading="eager" decoding="async"></figure>
+      <div class="abhello">
+        <span class="abeyebrow" id="abeyebrow">About</span>
+        <h1 class="abtitle" id="abhello">HELLO.</h1>
+        <p class="abintro" id="abintro"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="absec wrap">
+    <div class="abbio" id="abbio" data-reveal></div>
+    <div class="abgrid2" data-reveal>
+      <div class="abcol">
+        <h2 id="abeduh">Education</h2>
+        <ul class="ablist" id="abedu"></ul>
+      </div>
+      <div class="abcol">
+        <h2 id="abexph">Working experience</h2>
+        <ul class="ablist" id="abexp"></ul>
+      </div>
+    </div>
+
+    <div class="abskills" data-reveal>
+      <h2 id="abskillsh">Software skill</h2>
+      <ul class="abbadges" id="abskills"></ul>
+    </div>
+
+    <div class="abcontact" data-reveal>
+      <h2 id="abcontacth">Let's work together</h2>
+      <ul class="abcontactlist" id="abcontact"></ul>
+    </div>
+
+    <figure class="abband" data-reveal><img id="abband" src="../img/about-band.png" alt="" width="1100" height="446" loading="lazy" decoding="async"></figure>
+
+    <div class="abcards" data-reveal>
+      <h2 class="abcardshead" id="abcardsh">What I work on</h2>
+      <div class="abcardrow" id="abcards"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span class="credit" id="credit"></span></footer>
+
+<script src="../init.js" defer></script>
+<script src="../about.js" defer></script>
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../vendor/lenis.min.js" defer></script>
+<script src="../assets/js/motion.js" defer></script>
+<script>
+/* the panel loads only when the key is pressed, so a visitor never downloads it */
+document.getElementById('key').addEventListener('click',function(){
+  if(document.querySelector('script[src$="admin.js"]'))return;
+  var k=this;
+  var l=document.createElement('link');l.rel='stylesheet';l.href='../admin.css';document.head.appendChild(l);
+  var s=document.createElement('script');s.src='../admin.js';document.body.appendChild(s);
+  s.onload=function(){k.click();};
+});
+</script>
+</body>
+</html>

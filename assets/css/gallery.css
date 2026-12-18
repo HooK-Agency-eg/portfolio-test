@@ -1,0 +1,113 @@
+/* ============================================================================
+   gallery.css — categories, search, density, the cards and the three-row cap.
+   Shared by the home page and the works page.
+   ========================================================================== */
+
+.gallery{position:relative}
+.gtop{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:0 0 22px}
+.gtop .chips{margin:0;flex:1 1 auto}
+.gtools{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+.gsearch{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:99px;
+  background:rgba(246,242,236,.03);transition:border-color var(--dur-fast)}
+.gsearch:focus-within{border-color:rgba(246,242,236,.34)}
+.gsearch svg{width:15px;height:15px;fill:none;stroke:var(--dim);stroke-width:1.7;flex:none}
+.gsearch input{width:clamp(130px,17vw,220px);border:0;background:none;color:var(--cream);font:400 .82rem var(--ui);outline:none}
+.gsearch input::placeholder{color:rgba(246,242,236,.45)}
+.gsearch input::-webkit-search-cancel-button{-webkit-appearance:none;height:12px;width:12px;cursor:pointer;background:
+  linear-gradient(45deg,transparent 45%,var(--dim) 45%,var(--dim) 55%,transparent 55%),
+  linear-gradient(-45deg,transparent 45%,var(--dim) 45%,var(--dim) 55%,transparent 55%)}
+.gdensity{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px}
+.gdensity button{width:30px;height:30px;border-radius:99px;display:grid;place-items:center;transition:background var(--dur-fast)}
+.gdensity svg{width:17px;height:17px;fill:rgba(246,242,236,.5);transition:fill var(--dur-fast)}
+.gdensity button:hover svg{fill:rgba(246,242,236,.85)}
+.gdensity button.on{background:rgba(246,242,236,.1)}
+.gdensity button.on svg{fill:var(--o)}
+.gcount{margin:-8px 0 16px;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+html[lang=ar] .gcount{letter-spacing:0;font-family:var(--ar)}
+
+/* categories */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.chip{font:600 .68rem var(--ui);letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:99px;
+  border:1px solid rgba(246,242,236,.2);color:rgba(246,242,236,.72);transition:color var(--dur-fast),border-color var(--dur-fast),background var(--dur-fast)}
+.chip:hover{color:#fff;border-color:rgba(255,255,255,.45)}
+.chip.on{background:var(--o);border-color:var(--o);color:var(--o-ink)}
+.chip i{font-style:normal;opacity:.6;margin-inline-start:6px;font-size:.62rem}
+html[lang=ar] .chip{font-family:var(--ar);letter-spacing:0;font-size:.8rem}
+
+/* the grid */
+.gwrap{position:relative}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:26px;align-items:start}
+.grid.empty{display:none}
+.gshade{position:absolute;left:0;right:0;bottom:0;height:74px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(11,12,14,0) 0%,rgba(11,12,14,.5) 70%,var(--ink) 100%)}
+.gmorewrap{display:flex;justify-content:center;margin-top:34px}
+.gmore{display:inline-flex;align-items:center;gap:12px;padding:15px 26px;border-radius:99px;border:1px solid rgba(246,242,236,.5);
+  background:rgba(11,12,14,.72);backdrop-filter:blur(8px);font:600 .74rem var(--ui);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--cream);transition:background var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast) var(--ease)}
+.gmore svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform var(--dur-fast) var(--ease)}
+.gmore:hover{background:var(--o);border-color:var(--o);color:var(--o-ink);transform:translateY(-2px)}
+.gmore:hover svg{transform:translateX(3px)}
+html[dir=rtl] .gmore svg{transform:scaleX(-1)}
+html[dir=rtl] .gmore:hover svg{transform:scaleX(-1) translateX(3px)}
+.gsentinel{height:1px}
+.gnote,.gstamp{margin:18px 0 0;font-size:.8rem;color:var(--dim)}
+.gstamp{font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;opacity:.75}
+
+/* one card */
+.wcard{position:relative;display:block;width:100%;text-align:start;border-radius:10px;overflow:hidden;background:var(--ink2);
+  border:1px solid var(--line);transition:transform .4s var(--ease),border-color var(--dur)}
+.wcard:hover{transform:translateY(-4px);border-color:rgba(246,242,236,.28)}
+.wcard .thumb{position:relative;aspect-ratio:9/16;overflow:hidden;background:linear-gradient(140deg,#15181e,#0b0c0f)}
+.wcard .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease),filter .4s;filter:brightness(.86)}
+.wcard:hover .thumb img{transform:scale(1.045);filter:brightness(1)}
+.wcard .dur{position:absolute;right:10px;bottom:10px;font-size:.66rem;letter-spacing:.06em;padding:3px 8px;border-radius:5px;
+  background:rgba(6,7,9,.72);color:#fff}
+.wcard .wplay{position:absolute;left:12px;bottom:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(6,7,9,.5);border:1px solid rgba(255,255,255,.5);transition:background var(--dur-fast),transform var(--dur-fast)}
+.wcard .wplay svg{width:11px;height:11px;fill:#fff;margin-inline-start:1.5px}
+.wcard:hover .wplay{background:var(--o);border-color:var(--o);transform:scale(1.07)}
+.wcard:hover .wplay svg{fill:var(--o-ink)}
+html[dir=rtl] .wcard .dur{right:auto;left:10px}
+html[dir=rtl] .wcard .wplay{left:auto;right:12px}
+.wcard .meta{padding:18px 18px 20px}
+.wcard .lab{font-size:.62rem;letter-spacing:.19em;text-transform:uppercase;color:var(--o)}
+.wcard h3{font-size:1.12rem;margin:8px 0 6px;letter-spacing:-.01em}
+.wcard .sub{display:block;font-size:.86rem;color:var(--dim);line-height:1.5}
+html[lang=ar] .wcard h3,html[lang=ar] .wcard .sub,html[lang=ar] .wcard .lab{font-family:var(--ar);letter-spacing:0}
+html[lang=ar] .wcard h3{font-size:1.06rem}
+.dur:empty{display:none}
+
+/* a card playing in place on hover (or on a tap on touch) */
+.wcard .thumb .cardvideo{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:#000;z-index:2;pointer-events:none}
+.wcard .thumb.playing .wplay,.wcard .thumb.playing .dur{opacity:0}
+.wcard .thumb .sndbtn{position:absolute;top:8px;inset-inline-end:8px;z-index:5;width:32px;height:32px;padding:0;border:1px solid rgba(255,255,255,.22);
+  border-radius:50%;background:rgba(12,12,12,.66);color:#fff;display:grid;place-items:center;opacity:0;pointer-events:none;
+  transition:opacity var(--dur-fast),background var(--dur-fast);backdrop-filter:blur(6px)}
+.wcard .thumb:hover .sndbtn,.wcard .thumb:focus-within .sndbtn,.wcard .thumb .sndbtn.on{opacity:1;pointer-events:auto}
+.wcard .thumb .sndbtn:hover{background:var(--o);border-color:var(--o)}
+.wcard .thumb .sndbtn svg{width:16px;height:16px;fill:currentColor}
+
+/* the reach line under a card and under the slider description */
+.st{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line-soft)}
+.stx{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;color:var(--dim)}
+.stx svg{width:13px;height:13px;fill:rgba(246,242,236,.45)}
+.stx i{font-style:normal;font-variant-numeric:tabular-nums}
+
+/* the works page */
+.workpage{padding-top:calc(var(--nav) + clamp(28px,6vh,64px))}
+.gback{display:inline-block;margin-top:34px;font-size:.78rem;letter-spacing:.08em;color:var(--dim)}
+.gback:hover{color:var(--o)}
+
+@media (max-width:900px){
+  .gtop{gap:12px}
+  .gtools{margin-inline-start:0;width:100%}
+  .gsearch{flex:1}
+  .gsearch input{width:100%}
+}
+@media (max-width:620px){
+  .gdensity{display:none}
+  .gshade{min-height:96px}
+  .gmore{padding:13px 20px;font-size:.68rem}
+  .grid{gap:20px}
+  .wcard .meta{padding:15px 15px 17px}
+}

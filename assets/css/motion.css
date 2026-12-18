@@ -1,0 +1,56 @@
+/* ============================================================================
+   motion.css — page-to-page transitions, scroll reveals, the opening.
+   Every effect here is decoration: with the stylesheet gone, or with the
+   browser too old, or with reduced motion asked for, the page is simply still.
+   ========================================================================== */
+
+/* ---------- page to page: the browser's own cross-document transition ----------
+   Chrome/Edge 126+ run this; anything older ignores the rule and navigates as
+   usual. The bar is named, so it stays put while the page under it changes. */
+@view-transition{navigation:auto}
+.site-nav{view-transition-name:site-nav}
+::view-transition-group(site-nav){animation-duration:.3s}
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root){animation:vt-out .22s var(--ease) both}
+  ::view-transition-new(root){animation:vt-in .32s var(--ease-out) both}
+}
+@keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- the opening ----------
+   Runs from CSS, not from a script: the words and the portrait arrive even if
+   the motion script never loads. */
+@media (prefers-reduced-motion:no-preference){
+  .intro .introtext > *{animation:intro-up .85s var(--ease-out) both}
+  .intro .introname{animation-delay:.04s}
+  .intro .introrole{animation-delay:.10s}
+  .intro .introtag{animation-delay:.16s}
+  .intro .introline{animation-delay:.22s}
+  .intro .introcta{animation-delay:.28s}
+  .intro .portrait{animation:intro-photo 1.2s var(--ease-out) both}
+  .intro .ico{animation-delay:var(--d,0s)}
+}
+@keyframes intro-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes intro-photo{from{opacity:0;transform:scale(1.045)}to{opacity:1;transform:none}}
+
+/* ---------- sections arriving with the scroll ----------
+   Native where the browser can do it (Chrome 115+, Safari 26+), with the
+   script's IntersectionObserver as the fallback. */
+@keyframes reveal-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    [data-reveal]{animation:reveal-up linear both;animation-timeline:view();animation-range:entry 4% cover 24%}
+  }
+  .reveal-js [data-reveal]{opacity:0;transform:translateY(20px);
+    transition:opacity .7s var(--ease-out),transform .7s var(--ease-out);transition-delay:var(--rd,0s)}
+  .reveal-js [data-reveal].is-in{opacity:1;transform:none}
+}
+
+/* ---------- the pinned About block ----------
+   On a wide screen the block holds still while its words drift up, then the
+   page moves on. Narrow screens and reduced motion never pin: the block just
+   sits in the page. */
+.pin-space{position:relative}
+@media (min-width:901px) and (prefers-reduced-motion:no-preference){
+  .aboutteaser .aboutteaserwrap{will-change:transform}
+}
