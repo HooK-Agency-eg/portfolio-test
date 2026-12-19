@@ -8,6 +8,9 @@
 .abshape{position:absolute;inset-inline-end:7%;bottom:6%;width:min(38%,400px);height:88%;border-radius:46px;background:var(--o);z-index:0}
 /* the portrait is wider and taller than the shape, so he breaks out of it on one side and above it */
 .abcut{position:absolute;inset-inline-end:11%;bottom:0;margin:0;width:min(58%,660px);z-index:2}
+/* he sits on the orange block instead of floating over it: a soft contact shadow thrown down and to
+   the viewer's right, the side away from the light in the photo, following the cut-out's own alpha */
+.abcut img{filter:drop-shadow(14px 20px 26px rgba(0,0,0,.42))}
 .abcut img{width:100%;height:auto;
   -webkit-mask-image:linear-gradient(to bottom,#000 94%,rgba(0,0,0,0) 100%);
   mask-image:linear-gradient(to bottom,#000 94%,rgba(0,0,0,0) 100%)}
@@ -15,6 +18,10 @@
 .abeyebrow{display:inline-block;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--o);margin-bottom:14px}
 .abtitle{font-family:var(--display);font-weight:600;font-size:clamp(2.8rem,8.4vw,6.6rem);line-height:.88;letter-spacing:-.02em}
 .abintro{margin-top:22px;max-width:44ch;color:var(--dim);font-size:1rem;text-align:start}
+/* Arabic runs longer than English at the same size, and the portrait sits on the reading side in
+   RTL, so the Arabic title needs its own scale and a tighter column or it slides under the cut-out */
+html[lang=ar] .abhello{max-width:58%}
+html[lang=ar] .abtitle{font-size:clamp(2.1rem,5.6vw,4.3rem);line-height:1.12;letter-spacing:0}
 
 /* padding-block only: a plain `padding:60px 0 20px` here wiped the wrap's side padding,
    which pushed the bio and the headings against the screen edge on a phone */
@@ -44,7 +51,9 @@
 .abcardrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
 .abcard{display:grid;gap:10px;justify-items:center;text-align:center;padding:24px 14px;border-radius:22px;background:#121317;
   border:1px solid var(--line);transition:transform var(--dur-fast),border-color var(--dur-fast),background var(--dur-fast)}
-.abcard:hover{transform:translateY(-3px);border-color:var(--o);background:#17181d}
+/* the four cards are a summary, not links: they keep the icon and the label and nothing else */
+.abcard.static{cursor:default}
+.abcard.static:hover{transform:none;border-color:var(--line);background:#121317}
 .abcard .abico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(254,80,45,.14);color:var(--o)}
 .abcard .abico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .abcard b{font-family:var(--display);font-size:.9rem;font-weight:500}
@@ -53,7 +62,7 @@ html[lang=ar] .abtitle,html[lang=ar] .abintro,html[lang=ar] .abbio p,html[lang=a
 html[lang=ar] .abskills h2,html[lang=ar] .abcontact h2,html[lang=ar] .abcardshead,
 html[lang=ar] .ablist b,html[lang=ar] .ablist small,html[lang=ar] .ablist .abwhen,
 html[lang=ar] .abbadges li,html[lang=ar] .abcontactlist li,html[lang=ar] .abcard b{font-family:var(--ar)}
-html[lang=ar] .abtitle{letter-spacing:0;line-height:1.05}
+html[lang=ar] .abtitle{letter-spacing:0;line-height:1.12}
 html[lang=ar] .abeyebrow{letter-spacing:0}
 html[lang=ar] .abintro{font-size:1.02rem}
 

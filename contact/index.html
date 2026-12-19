@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contact — SHAHIN VISUALS</title>
+<meta name="description" content="Start a project: email, phone, WhatsApp and the social accounts. Tell me what the cut is for and when you need it.">
+<meta name="theme-color" content="#0b0c0e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Contact — SHAHIN VISUALS">
+<meta property="og:description" content="Start a project: email, phone, WhatsApp and the social accounts.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script>/* the language is chosen before the first paint: no flash of the wrong direction */
+(function(){try{var l=localStorage.getItem('pf_lang')==='ar'?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';}catch(e){}})();
+</script>
+<link rel="preload" href="../fonts/rubik-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/poppins-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/contact.css">
+<link rel="stylesheet" href="../assets/css/motion.css">
+</head>
+<body class="contactpage" data-page="contact">
+
+<a class="skip" href="#main">Skip to the contact details</a>
+
+<header class="nav site-nav solid" id="nav">
+  <a class="brand" href="../" id="brand">SHAHIN VISUALS</a>
+  <nav class="links" id="links" aria-label="Main">
+    <a href="../" id="navwork">Home</a>
+    <a href="../works/" id="navgallery">Gallery</a>
+    <a href="../about/" id="navabout">About</a>
+  </nav>
+  <div class="tools">
+    <button class="langbtn" id="langbtn" type="button" aria-label="Switch language" lang="ar">العربية</button>
+    <button class="iconbtn key" id="key" type="button" aria-label="Edit site" title="Edit site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21"/><path d="M17.5 12v3.2"/><path d="M20.5 12v2.4"/></svg></button>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="ctmain" id="main" tabindex="-1">
+  <section class="cthero">
+    <div class="wrap">
+      <span class="cteyebrow" id="cteyebrow">Contact</span>
+      <h1 class="cttitle" id="cttitle"><span>LET'S</span><span>TALK.</span></h1>
+      <p class="ctintro" id="ctintro"></p>
+    </div>
+  </section>
+
+  <section class="wrap ctcards" id="ctcards" aria-label="Ways to reach me"></section>
+
+  <section class="wrap ctsocial" id="ctsocialwrap" hidden>
+    <h2 id="ctsocialh">Elsewhere</h2>
+    <ul class="ctlinks" id="ctsocial"></ul>
+  </section>
+
+  <section class="wrap ctbrief">
+    <h2 id="ctbriefh">What to send</h2>
+    <ol class="ctsteps" id="ctsteps"></ol>
+    <p class="ctnote" id="ctnote"></p>
+  </section>
+</main>
+
+<footer class="foot"><span class="credit" id="credit"></span></footer>
+
+<script src="../init.js" defer></script>
+<script src="../contact.js" defer></script>
+<script src="../vendor/gsap.min.js" defer></script>
+<script src="../vendor/ScrollTrigger.min.js" defer></script>
+<script src="../vendor/lenis.min.js" defer></script>
+<script src="../assets/js/motion.js" defer></script>
+<script>
+/* the panel loads only when the key is pressed, so a visitor never downloads it.
+   A visitor has no session, so this is the whole story for them. Someone who is signed in
+   gets the panel loaded by itself: admin mode then survives moving between pages instead of
+   asking for the key again on every page. The key stays hidden until the panel has checked
+   the session, so a signed-in header never shows an editing key. */
+(function(){
+  var k=document.getElementById('key'); if(!k) return;
+  function load(){
+    if(document.querySelector('script[src$="admin.js"]')) return null;
+    var l=document.createElement('link');l.rel='stylesheet';l.href='../admin.css';document.head.appendChild(l);
+    var s=document.createElement('script');s.src='../admin.js';document.body.appendChild(s);
+    return s;
+  }
+  k.addEventListener('click',function(){ var s=load(); if(s) s.onload=function(){k.click();}; });
+  var tok=''; try{ tok=localStorage.getItem('pf_token')||''; }catch(e){}
+  if(!tok) return;
+  k.classList.add('restoring');
+  load();
+  /* if the panel cannot load at all, the key comes back rather than leaving the header blank */
+  setTimeout(function(){ k.classList.remove('restoring'); }, 9000);
+})();
+</script>
+</body>
+</html>

@@ -64,7 +64,7 @@ const DATA = {
       reelTitle: 'دقيقة واحدة، كل حاجة مرة واحدة.',
       reelText: 'الشوريل بيعدّي على شغل سنة: إعلانات، كامبينات، وكام حاجة طويلة. الصوت شغال.',
       aboutTitle: 'المونتاج على الإيقاع، والتلوين على المزاج.',
-      aboutText: 'بمنتج فيديو للبراندات وصنّاع المحتوى والأفلام المستقلة: إعلانات، كامبينات سوشيال، وحاجات وثائقية طويلة. كل شغلانة بتبدأ من الحكاية، وبعدين الإيقاع، وبعدين التلوين، عشان الصورة والصوت يوصلوا مع بعض مش يتنافسوا.',
+      aboutText: 'بمنتج فيديو للبراندات وصنّاع المحتوى والأفلام المستقلة: إعلانات، كامبينات سوشيال، وحاجات وثائقية طويلة. كل شغل بيبدأ من الحكاية: بتقول إيه، ولمين، وهتتشاف فين. وبعدين الإيقاع، وبعدين التلوين، عشان الصورة والصوت يوصلوا مع بعض مش يتنافسوا.',
       introRole: 'منتج فيديوهات',
       introTag: 'شورت فورم، لونج فورم، تلوين، وصوت',
       introLine: 'بمنتج إعلانات وكامبينات وحاجات وثائقية للبراندات وصنّاع المحتوى، وبعمل المونتاج والتلوين والصوت بنفسي.',
@@ -140,6 +140,10 @@ const UI = {
       src: 'https://www.youtube.com/embed/' + yt[1] + '?autoplay=1&rel=0', thumb: 'https://i.ytimg.com/vi/' + yt[1] + '/maxresdefault.jpg' };
     const vm = t.match(/vimeo\.com\/(?:video\/)?(\d+)/);
     if (vm) return { kind: 'embed', type: 'iframe', provider: 'vimeo', name: 'Vimeo', nameAr: 'فيميو', src: 'https://player.vimeo.com/video/' + vm[1] + '?autoplay=1' };
+    /* an uploaded file lives on Drive: the video url has no extension, so it is matched here
+       before the extension rule and played from the download endpoint that actually serves bytes */
+    const dr = t.match(/drive\.google\.com\/(?:uc\?[^#]*id=|file\/d\/|open\?id=)([\w-]{10,})/);
+    if (dr) return { kind: 'file', type: 'video', provider: 'file', name: 'MP4', nameAr: 'MP4', src: 'https://drive.google.com/uc?export=download&id=' + dr[1] };
     if (/\.(mp4|webm|ogv|ogg|mov|m4v)(\?|#|$)/i.test(t)) return { kind: 'file', type: 'video', provider: 'file', name: 'MP4', src: t };
     if (!/^https?:\/\//i.test(t)) return { kind: 'bad', provider: 'bad', name: '', src: t };
     /* facebook: any video url carries its numeric id, which is all the plugin needs */
@@ -622,16 +626,16 @@ const UI = {
     if ($('footyear')) $('footyear').textContent = new Date().getFullYear();
     if ($('credit')) $('credit').textContent = (window.SITE_CREDIT || {})[isAr() ? 'ar' : 'en'] || '';
     document.title = brandName() + (isAr() ? ' — منتج فيديوهات' : ' — video producer');
-    if ($('navwork')) $('navwork').textContent = isAr() ? 'الصفحة الرئيسية' : 'Home';
+    if ($('navwork')) $('navwork').textContent = isAr() ? 'الرئيسية' : 'Home';
     if ($('navgallery')) $('navgallery').textContent = isAr() ? 'المعرض' : 'Gallery';
     $('navabout').textContent = U('about');
-    $('navcontact').textContent = U('contact');
+    if ($('navcontact')) $('navcontact').textContent = U('contact');
     $('cta').textContent = U('cta');
     $('langbtn').textContent = U('lang');
     /* the button says "English" on the Arabic page: its own language is the other one */
     $('langbtn').setAttribute('lang', isAr() ? 'en' : 'ar');
     /* the enlarged view's close button has no text, so its label is the only thing a reader gets */
-    if ($('lbclose')) $('lbclose').setAttribute('aria-label', isAr() ? 'إغلاق' : 'Close');
+    if ($('lbclose')) $('lbclose').setAttribute('aria-label', isAr() ? 'اقفل' : 'Close');
     document.documentElement.lang = isAr() ? 'ar' : 'en';
     document.documentElement.dir = isAr() ? 'rtl' : 'ltr';
   }
@@ -846,29 +850,54 @@ const UI = {
      turns the sound on without touching the video itself, and it never opens the player. */
   const ICON_SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const ICON_SND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  /* sound that can actually be switched, per player. A file is muted in place. YouTube, Vimeo and
+     TikTok read their sound from the embed url, so the frame is mounted again with the other value.
+     Facebook and Instagram hand the page no mute control and carry their own speaker inside their
+     player, so no speaker of ours is drawn over them. */
+  function soundCaps(v) {
+    if (!v) return '';
+    if (v.type === 'video') return 'inplace';
+    if (v.provider === 'youtube' || v.provider === 'vimeo' || v.provider === 'tiktok') return 'reload';
+    return '';
+  }
+  function soundSrc(src, on) {
+    let s = String(src || '');
+    if (/[?&]mute=[01]/.test(s)) return s.replace(/([?&])mute=[01]/g, '$1mute=' + (on ? '0' : '1'));
+    if (/[?&]muted=[01]/.test(s)) return s.replace(/([?&])muted=[01]/g, '$1muted=' + (on ? '0' : '1'));
+    return s + (s.indexOf('?') >= 0 ? '&' : '?') + 'mute=' + (on ? '0' : '1');
+  }
   function addSoundButton(box, node, v) {
     if (!box || box.querySelector('.sndbtn')) return;
+    const caps = soundCaps(v);
+    if (!caps) return;
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'sndbtn';
-    b.innerHTML = ICON_SND_OFF;
-    b.setAttribute('aria-label', 'Sound');
-    b.setAttribute('title', isAr() ? 'شغّل الصوت' : 'Turn the sound on');
+    let on = false;
+    const paint = () => {
+      b.innerHTML = on ? ICON_SND_ON : ICON_SND_OFF;
+      b.classList.toggle('on', on);
+      const label = on ? (isAr() ? 'اقفل الصوت' : 'Turn the sound off') : (isAr() ? 'شغّل الصوت' : 'Turn the sound on');
+      b.setAttribute('aria-label', label);
+      b.setAttribute('title', label);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
     b.addEventListener('click', e => {
       e.preventDefault();
       e.stopPropagation();
-      if (v.type === 'video') {
-        try { node.muted = false; node.removeAttribute('muted'); node.play().catch(() => {}); } catch (err) {}
-      } else if (v.provider === 'facebook') {
-        try { node.contentWindow.postMessage(JSON.stringify({ method: 'unmute' }), '*'); } catch (err) {}
+      on = !on;
+      if (caps === 'inplace') {
+        try {
+          node.muted = !on;
+          if (on) { node.removeAttribute('muted'); node.play().catch(() => {}); } else node.setAttribute('muted', '');
+        } catch (err) {}
       } else {
-        /* the other link players read their sound from the url, so the frame is loaded again */
-        const s2 = String(node.src).replace(/mute=1/g, 'mute=0').replace(/muted=1/g, 'muted=0');
+        const s2 = soundSrc(node.src, on);
         if (s2 !== node.src) node.src = s2;
       }
-      b.innerHTML = ICON_SND_ON;
-      b.classList.add('on');
+      paint();
     });
+    paint();
     box.appendChild(b);
   }
   function mountCenterVideo(it) {
@@ -983,6 +1012,29 @@ const UI = {
     }
   }
 
+
+  /* the two arrows sit on the middle of the cards, not on the middle of the section: the section
+     grows and shrinks with the words around the fan, and the arrows used to ride up and down with
+     it every time the slide changed. */
+  function placeArrows() {
+    const prev = $('prev'), next = $('next'), fan = $('fan');
+    if (!prev || !next || !fan) return;
+    const sec = prev.parentNode;
+    if (!sec) return;
+    /* layout boxes, not painted ones: the fan is scaled while a slide moves and the painted rect
+       drags the arrows up with it, while offsetTop/offsetHeight stay put */
+    let top = 0;
+    if (fan.offsetParent === sec) {
+      if (!fan.offsetHeight) return;
+      top = Math.round(fan.offsetTop + fan.offsetHeight / 2);
+    } else {
+      const fr = fan.getBoundingClientRect(), sr = sec.getBoundingClientRect();
+      if (!fr.height || !sr.height) return;
+      top = Math.round(fr.top - sr.top + fr.height / 2);
+    }
+    prev.style.top = top + 'px';
+    next.style.top = top + 'px';
+  }
   function setActive(idx) {
     const list = hp(); if (!list.length) return;
     const n = list.length;
@@ -1022,6 +1074,9 @@ const UI = {
     if (ann) ann.textContent = [IT(it, 'title'), IT(it, 'subtitle')].filter(Boolean).join('. ');
     document.dispatchEvent(new CustomEvent('pf:slide', { detail: { item: it } }));
     decorateInline();
+    placeArrows();
+    /* the cards scale while the slide changes, so the anchor is measured again once the move ends */
+    clearTimeout(placeArrows._a); placeArrows._a = setTimeout(placeArrows, 720);
   }
 
   function buildDots() {
@@ -1107,6 +1162,7 @@ const UI = {
     });
   }
   window.addEventListener('resize', () => { clearTimeout(fitCardEmbeds._t); fitCardEmbeds._t = setTimeout(fitCardEmbeds, 150); });
+  window.addEventListener('resize', () => { clearTimeout(placeArrows._t); placeArrows._t = setTimeout(placeArrows, 120); });
 
   /* the platform's own player, mounted in place of a poster: its play mark is the only one */
   function officialEmbed(it, host) {
@@ -1148,14 +1204,20 @@ const UI = {
     const box = $('lbvideo'); if (!box) return;
     const f = box.querySelector('.igwrap iframe');
     if (!f) return;
-    const natural = Number(f.getAttribute('height')) || f.offsetHeight || 0;
+    /* the embed reports its height a moment after it mounts, and the first report can be the bare
+       minimum. The tallest report wins, so the box ends up as tall as the post really is. */
+    const reported = Math.max(Number(f.getAttribute('height')) || 0, f.offsetHeight || 0, f.scrollHeight || 0);
+    state.igNat = Math.max(state.igNat || 0, reported);
+    const natural = state.igNat || 0;
     const w = Math.round(Math.min(420, innerWidth - 32));
     box.style.width = w + 'px';
     if (natural > 40) {
       /* the post keeps its own height; the box shows as much as the screen allows and the rest of
          the embed scrolls inside it, so the clip is never cropped away */
       f.style.height = Math.round(natural) + 'px';
-      box.style.height = Math.round(Math.min(natural, innerHeight * 0.78)) + 'px';
+      /* as much of the post as the screen allows, never less than the video area itself */
+      const cap = Math.max(innerHeight * 0.78, Math.min(natural, 520));
+      box.style.height = Math.round(Math.min(natural, cap)) + 'px';
     }
   }
   function openBox(it) {
@@ -1243,7 +1305,11 @@ const UI = {
       a0.className = 'lbextlink'; a0.href = it.video; a0.target = '_blank'; a0.rel = 'noopener';
       a0.textContent = (isTT ? (isAr() ? 'افتح على تيك توك' : 'Open on TikTok') : (isAr() ? 'افتح على إنستجرام' : 'Open on Instagram')) + ' ↗';
       $('lbvideo').parentNode.appendChild(a0);
-      (isTT ? loadTTEmbed() : loadIGEmbed()).then(() => { fitIGBox(); setTimeout(fitIGBox, 1200); });
+      state.igNat = 0;
+      (isTT ? loadTTEmbed() : loadIGEmbed()).then(() => {
+        fitIGBox();
+        [400, 900, 1600, 2600].forEach(ms => setTimeout(fitIGBox, ms));
+      });
       openBox(it);
       return;
     }
@@ -1517,7 +1583,7 @@ const UI = {
     const setTxt = (id, v) => { const el = $(id); if (el) el.textContent = v; };
     const chrome = () => {
       setTxt('brand', brandName());
-      setTxt('navwork', isAr() ? 'الصفحة الرئيسية' : 'Home'); setTxt('navgallery', isAr() ? 'المعرض' : 'Gallery'); setTxt('navabout', U('about')); setTxt('navcontact', U('contact'));
+      setTxt('navwork', isAr() ? 'الرئيسية' : 'Home'); setTxt('navgallery', isAr() ? 'المعرض' : 'Gallery'); setTxt('navabout', U('about')); setTxt('navcontact', U('contact'));
       setTxt('cta', U('cta')); setTxt('langbtn', U('lang'));
       setTxt('worktitle', isAr() ? 'كل الأعمال' : 'All the work');
       setTxt('gback', isAr() ? 'رجوع للموقع →' : '← Back to the site');

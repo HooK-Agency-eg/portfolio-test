@@ -2,7 +2,7 @@
    Site files: shown from the device at once, then refreshed in the background (the next visit gets the new version).
    Uploaded media and every /api call are never cached.
    Cache busting: bump the version in SITE below when you want every visitor to pick up new files on their next load. */
-const SITE = 'portfolio-site-v100', MEDIA = 'portfolio-media-v1';
+const SITE = 'portfolio-site-v119', MEDIA = 'portfolio-media-v1';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SITE && k !== MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 async function trim(name, max) { const c = await caches.open(name), ks = await c.keys(); for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]); }

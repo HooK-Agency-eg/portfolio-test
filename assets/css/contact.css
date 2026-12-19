@@ -1,0 +1,51 @@
+/* ============================================================================
+   contact.css — the standalone contact page: the big way in, the socials,
+   and the short "what to send" list.
+   ========================================================================== */
+
+.ctmain{padding-top:var(--nav)}
+.cthero{padding:52px 0 8px}
+.cteyebrow{display:inline-block;font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--o);margin-bottom:14px}
+.cttitle{font-family:var(--display);font-weight:600;font-size:clamp(2.9rem,9vw,7rem);line-height:.86;letter-spacing:-.02em;text-transform:uppercase}
+.cttitle span{display:block}
+.cttitle span:last-child{color:var(--o)}
+.ctintro{margin-top:20px;max-width:52ch;color:var(--dim);font-size:1rem;line-height:1.7;text-align:start}
+
+/* the way in: one wide tile per channel, the address large enough to read at arm's length */
+.ctcards{display:grid;gap:14px;margin-top:34px}
+.ctcard{display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));text-decoration:none;color:inherit;
+  transition:border-color var(--dur-fast),background var(--dur-fast),transform var(--dur-fast)}
+.ctcard:hover,.ctcard:focus-visible{border-color:var(--o);background:rgba(254,80,45,.1);transform:translateY(-2px)}
+.ctico{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--o);color:#170708}
+.ctico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ctcardtext{display:grid;gap:2px;min-width:0}
+.ctcardtext b{font-family:var(--display);font-size:1.05rem;font-weight:600}
+.ctcardtext span{color:rgba(246,242,236,.78);font-size:.95rem;overflow-wrap:anywhere;text-align:start}
+.ctgo{margin-inline-start:auto;color:var(--o);font-size:1.1rem}
+
+.ctsocial{margin-top:44px}
+.ctsocial h2,.ctbrief h2{font-family:var(--display);font-size:1.3rem;margin-bottom:16px}
+.ctlinks{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0}
+.ctlinks a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:99px;
+  color:rgba(246,242,236,.86);text-decoration:none;font-size:.86rem;transition:border-color var(--dur-fast),color var(--dur-fast)}
+.ctlinks a:hover{border-color:var(--o);color:#fff}
+.ctlinks svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
+
+.ctbrief{margin-top:56px;padding-bottom:70px}
+.ctsteps{display:grid;gap:14px;list-style:none;padding:0;margin:0;counter-reset:none}
+.ctsteps li{display:flex;gap:14px;align-items:baseline;padding-bottom:14px;border-bottom:1px solid var(--line);color:rgba(246,242,236,.84);font-size:.98rem;line-height:1.6}
+.ctnum{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--o);
+  color:var(--o);font-size:.76rem;line-height:1}
+.ctnote{margin-top:20px;color:var(--dim);font-size:.9rem}
+
+@media (min-width:760px){
+  .cthero{padding-top:78px}
+  .ctcards{grid-template-columns:1fr 1fr;gap:16px}
+  .ctcard:first-child{grid-column:1 / -1}
+}
+html[lang=ar] .cttitle{letter-spacing:0;text-transform:none;line-height:1.05}
+html[lang=ar] .ctcardtext b,html[lang=ar] .ctsocial h2,html[lang=ar] .ctbrief h2{font-family:'Cairo',var(--ui)}
+
+/* nothing published yet: one plain line where the tiles would be, never a fake address */
+.ctempty{margin:0;padding:20px 22px;border:1px dashed var(--line);border-radius:18px;color:var(--dim);font-size:.95rem}

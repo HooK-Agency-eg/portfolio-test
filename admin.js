@@ -42,6 +42,14 @@
   }
   const T = (en, ar) => (L() === 'ar' ? ar : en);
   /* the site root, wherever this page sits */
+  /* a poster stored as a relative path ("img/card-01.jpg") must resolve against the site root, not
+     against the page it happens to be shown on: on /works/ the raw path asked for /works/img/... */
+  const assetUrl = u => {
+    const v = String(u || '');
+    if (!v) return '';
+    if (/^(https?:|data:|blob:)/i.test(v)) return v;
+    return (window.PF && PF.asset) ? PF.asset(v) : v;
+  };
   const SITE_BASE = () => (window.PF && window.PF.SITE_ROOT) ? window.PF.SITE_ROOT : (function () {
     const me = [...document.querySelectorAll('script[src]')].map(s => s.src).find(x => /admin\.js/.test(x));
     return me ? new URL('.', me).href : location.href.replace(/[^/]*$/, '');
@@ -69,7 +77,9 @@
     let j = null; try { j = await r.json(); } catch (e) { throw new Error(T('Bad response from the backend', 'رد غير مفهوم من السيرفر')); }
     if (j.s === 401 && route !== '/api/login') { setTok(''); throw new Error(T('Session expired, sign in again', 'انتهت الجلسة، سجّل الدخول تاني')); }
     if ((j.s || 200) >= 400) throw new Error((j.d && j.d.error) || T('Request failed', 'الطلب فشل'));
-    const d = j.d || {};
+    /* most routes answer {s, d}; a route that answers with the payload itself (the deployed backend
+       still does this for /api/admin/meta) is read as the payload rather than as an empty object */
+    const d = j.d || (j.s === undefined ? j : {});
     if (j.token) d.token = j.token;
     return d;
   }
@@ -96,10 +106,21 @@
     return {
       el, bar,
       set(p) { bar.style.width = Math.round(p * 100) + '%'; },
-      done(title, note) { el.className = 'toast ok'; el.querySelector('.tt span').textContent = title || T('Done', 'تم'); if (note) { const s = el.querySelector('small'); if (s) s.textContent = note; } bar.style.width = '100%'; setTimeout(() => el.remove(), 3200); },
+      done(title, note) {
+        el.className = 'toast ok';
+        el.querySelector('.tt span').textContent = title || T('Done', 'تم');
+        if (note) {
+          let s = el.querySelector('small');
+          if (!s) { s = document.createElement('small'); el.appendChild(s); }
+          s.textContent = note;
+        }
+        bar.style.width = '100%';
+        setTimeout(() => el.remove(), 3600);
+      },
       fail(title, note, actions) {
         el.className = 'toast bad'; el.querySelector('.tt span').textContent = title || T('Failed', 'فشل');
-        const s = el.querySelector('small'); if (s && note) s.textContent = note;
+        let s = el.querySelector('small');
+        if (note) { if (!s) { s = document.createElement('small'); el.appendChild(s); } s.textContent = note; }
         if (actions && actions.length) {
           let act = el.querySelector('.act');
           if (!act) { act = document.createElement('div'); act.className = 'act'; el.appendChild(act); }
@@ -364,7 +385,9 @@
     if (st.opening) return;
     st.opening = true;
     let d = null;
-    try { d = await api('/api/admin/data', 'GET'); } catch (e) { toast({ title: T('Could not load the panel', 'مش قادر أحمّل اللوحة'), note: e.message }).fail(); return; }
+    try { d = await api('/api/admin/data', 'GET'); }
+    /* no session, or a dead one: the header goes back to the key instead of staying blank */
+    catch (e) { avatar(false); toast({ title: T('Could not load the panel', 'مش قادر أحمّل اللوحة'), note: e.message }).fail(); return; }
     finally { st.opening = false; }
     st.in = true;
     st.owner = !!d.owner;
@@ -432,14 +455,15 @@
   function avatar(on) {
     const k = $('key');
     if (!k) return;
+    k.classList.remove('restoring');
     k.classList.toggle('signed', !!on);
     k.classList.toggle('has-note', !!on && !!st.defaultPw);
-    if (on && st.defaultPw) k.setAttribute('title', T('You are on the starting password', 'أنت على الباسورد الافتراضي'));
+    if (on && st.defaultPw) k.setAttribute('title', T('You are on the starting password', 'لسه على الباسورد الافتراضي'));
     else k.removeAttribute('title');
     if (on) {
       /* a person, not a letter: the account button reads as an account at a glance */
       k.innerHTML = '<span class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.3" r="3.5"/><path d="M5.1 19.6c.85-3.5 3.5-5.3 6.9-5.3s6.05 1.8 6.9 5.3"/></svg></span>';
-      k.setAttribute('aria-label', T('Account menu', 'قائمة الحساب'));
+      k.setAttribute('aria-label', T('Account menu', 'حسابك'));
       k.setAttribute('aria-haspopup', 'menu');
       k.setAttribute('aria-expanded', 'false');
       k.onclick = e => { e.preventDefault(); e.stopPropagation(); toggleMenu(k); };
@@ -497,12 +521,12 @@
        top and bottom of the panel with log out alone in the middle, so it never reads as one more
        thing to click by accident. */
     const ico = s => '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;margin-inline-end:8px">' + s + '</svg>';
-    add(ico('<circle cx="12" cy="8.3" r="3.5"/><path d="M5.1 19.6c.85-3.5 3.5-5.3 6.9-5.3s6.05 1.8 6.9 5.3"/>') + (ar ? 'إعدادات الحساب' : 'Account settings'), () => { closeMenu(); accountSheet(); });
+    add(ico('<circle cx="12" cy="8.3" r="3.5"/><path d="M5.1 19.6c.85-3.5 3.5-5.3 6.9-5.3s6.05 1.8 6.9 5.3"/>') + (ar ? 'إعدادات حسابك' : 'Account settings'), () => { closeMenu(); accountSheet(); });
     m.appendChild(Object.assign(document.createElement('div'), { className: 'acctsep' }));
-    add(ico('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>') + (ar ? 'تسجيل خروج' : 'Log out'), () => { closeMenu(); logout(); }, 'button', 'danger');
+    add(ico('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>') + (ar ? 'اطلع' : 'Log out'), () => { closeMenu(); logout(); }, 'button', 'danger');
     if (st.owner) {
       m.appendChild(Object.assign(document.createElement('div'), { className: 'acctsep' }));
-      add(ico('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>') + (ar ? 'الداشبورد' : 'Dashboard'), new URL('admin/dashboard/', SITE_BASE()).href, 'a');
+      add(ico('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>') + (ar ? 'الأرقام' : 'Dashboard'), new URL('admin/dashboard/', SITE_BASE()).href, 'a');
     }
     document.body.appendChild(m);
     menuEl = m;
@@ -540,6 +564,7 @@
     add(T('Sections', 'الأقسام'), sectionsSheet);
     const ep = add(T('Edit page', 'تعديل الصفحة'), () => pageEdit(ep));
     add(T('Contact info', 'بيانات التواصل'), contactSheet);
+    add(T('Refresh numbers', 'تحديث الأرقام'), refreshNumbers);
     add(T('Social links', 'السوشيال'), socialSheet);
     /* clients, orders and payments live on their own page, not over the portfolio */
     if (st.money) {
@@ -556,10 +581,67 @@
     syncClientsNav();
   }
 
+  /* On demand, never on a timer: the panel asks the server which of his videos publish their
+     numbers, writes back the ones that answered, and says plainly how many had no source. */
+  async function refreshNumbers() {
+    if (!apiUrl()) return;
+    const t = toast({ title: T('Refreshing the numbers…', 'بيحدّث الأرقام…'), note: '' });
+    let d = null;
+    try { d = await api('/api/admin/refresh', 'POST', { action: 'now' }); }
+    catch (e) { t.fail(T('Could not refresh', 'مقدرش يحدّث'), e.message); return; }
+    const results = (d && d.results) || [];
+    const good = results.filter(r => r.ok);
+    const st2 = (d && d.status) || {};
+    for (const r of good) {
+      const it = st.items.find(x => x.id === r.id);
+      if (!it) continue;
+      /* shares come back from the TikTok page too: carried through so the panel shows what the Sheet
+         now holds instead of a stale zero */
+      it.stats = {
+        views: r.views, likes: r.likes, comments: r.comments,
+        shares: r.shares != null ? r.shares : ((it.stats && it.stats.shares) || 0),
+        updated: new Date().toISOString()
+      };
+    }
+    const skipped = results.length - good.length;
+    const noHandle = results.filter(r => r.reason === 'needs-handle').length;
+    const noPage = results.filter(r => r.reason === 'tiktok-page-refused' && r.skipped !== 'refused-before').length;
+    const refusedBefore = results.filter(r => r.skipped === 'refused-before').length;
+    /* what each platform can give, and what it still needs: this is the line that answers
+       "why are the Instagram numbers still manual" without him having to ask */
+    const provs = Array.isArray(d && d.providers) ? d.providers : [];
+    const ready = provs.filter(p => p.ready).map(p => p.platform);
+    /* "needs X" alone would read as "paste a token and it works": the connector itself is not built
+       yet for the three Meta/TikTok routes, and the line says so */
+    const need = provs.filter(p => !p.ready).map(p => p.platform + ' → ' + (p.built === false ? p.needs + ' (connector not built)' : p.needs));
+    const provLine = provs.length
+      ? T('ready: ' + (ready.join(', ') || 'none') + ' · needs setup: ' + (need.join(', ') || 'none'),
+          'جاهز: ' + (ready.join(', ') || 'مفيش') + ' · محتاج إعداد: ' + (need.join(', ') || 'مفيش'))
+      : '';
+    const hh0 = (st2.hour != null ? ('0' + st2.hour).slice(-2) : '03') + ':' + ('0' + (st2.minute || 0)).slice(-2);
+    const sched = st2.enabled
+      ? T(' · auto refresh daily at ' + hh0, ' · التحديث التلقائي كل يوم الساعة ' + hh0)
+      : T(' · auto refresh is off', ' · التحديث التلقائي مقفول');
+    const keyNote = st2.configured ? '' : T(' · add the YouTube key first', ' · ضيف مفتاح يوتيوب الأول');
+    if (!good.length) {
+      t.fail(T('No source answered', 'مفيش مصدر رد'),
+        T(skipped + ' videos publish no numbers this way', skipped + ' فيديو مش بينشر أرقامه بالطريقة دي') + keyNote + sched + (provLine ? ' · ' + provLine : ''));
+      return;
+    }
+    t.done(T('Numbers refreshed', 'الأرقام اتحدّثت'),
+      T(good.length + ' updated, ' + skipped + ' without a source', good.length + ' اتحدّثوا، ' + skipped + ' من غير مصدر')
+        + (noHandle ? T(' · ' + noHandle + ' Instagram items need an account handle', ' · ' + noHandle + ' بوست إنستجرام محتاج اسم الحساب') : '')
+        + (noPage ? T(' · ' + noPage + ' TikTok page returned no counters, numbers kept', ' · ' + noPage + ' صفحة تيك توك مرجّعتش أرقام، الأرقام القديمة فضلت') : '')
+        + (refusedBefore ? T(' · ' + refusedBefore + ' TikTok item left alone, it refused last time', ' · ' + refusedBefore + ' بوست تيك توك اتساب، كان رفض قبل كده') : '')
+        + keyNote + sched + (provLine ? ' · ' + provLine : ''));
+  }
+
   /* pencil on every card + clicking a card opens the editor */
   function decorate() {
     /* the card itself belongs to the site: a click opens the lightbox for everyone, signed in or
-       not. The pencil is the only way into the editor. */
+       not. The pencil is the only way into the editor. A visitor gets no pencil at all - logout
+       repaints the gallery, and without this the pencils came straight back. */
+    if (!st.in) { document.querySelectorAll('.edit').forEach(b => b.remove()); return; }
     if (!decorate._wired) decorate._wired = true;
     document.querySelectorAll('.wcard').forEach(card => {
       if (card.querySelector('.edit')) return;
@@ -612,13 +694,13 @@
     if (i >= 0) st.items[i] = item; else st.items.push(item);
     persist();
     const t = toast({ title: T('Saving…', 'بيحفظ…'), progress: .4 });
-    try { if (apiUrl()) await api('/api/admin/item', 'POST', { item }); t.done(T('Saved', 'تم الحفظ'), item.title); }
+    try { if (apiUrl()) await api('/api/admin/item', 'POST', { item }); t.done(T('Saved', 'اتحفظ'), item.title); }
     catch (e) { t.fail(T('Not saved', 'مش اتحفظ'), e.message); }
   }
   async function saveInlineSettings(settings) {
     st.settings = settings; persist();
     const t = toast({ title: T('Saving…', 'بيحفظ…'), progress: .4 });
-    try { if (apiUrl()) await api('/api/admin/settings', 'POST', { settings }); t.done(T('Saved', 'تم الحفظ')); }
+    try { if (apiUrl()) await api('/api/admin/settings', 'POST', { settings }); t.done(T('Saved', 'اتحفظ')); }
     catch (e) { t.fail(T('Not saved', 'مش اتحفظ'), e.message); }
   }
 
@@ -683,11 +765,11 @@
       '<div class="sp"><button class="btn gh" type="button" data-x>' + esc(T('Close', 'قفل')) + '</button></div></div>' +
       '<div class="ebody">' +
       '<div class="ebuild">' +
-      '<div class="thumbpick" id="pick">' + (it.image ? '<img alt="" src="' + esc(it.image) + '">'
-        : '<img class="fallback" alt="" src="img/card-01.jpg"><span class="ph">' + esc(T('No poster yet — the card shows this placeholder. Upload one, or grab a frame from the video.', 'مفيش غلاف لسه — الكارت بيوري الصورة المبدئية دي. ارفع غلاف أو خد فريم من الفيديو.')) + '</span>') + '</div>' +
+      '<div class="thumbpick" id="pick">' + (it.image ? '<img alt="" src="' + esc(assetUrl(it.image)) + '">'
+        : '<img class="fallback" alt="" src="' + esc(assetUrl('img/card-01.jpg')) + '"><span class="ph">' + esc(T('No poster yet — the card shows this placeholder. Upload one, or grab a frame from the video.', 'مفيش غلاف لسه — الكارت بيوري الصورة المبدئية دي. ارفع غلاف أو خد فريم من الفيديو.')) + '</span>') + '</div>' +
       /* a live card, so he sees what he is making before he saves it */
       '<div class="minicard" id="minicard" aria-hidden="true">' +
-        '<div class="mthumb"><img id="mc-img" alt="" src="' + esc(it.image || 'img/card-01.jpg') + '"></div>' +
+        '<div class="mthumb"><img id="mc-img" alt="" src="' + esc(assetUrl(it.image || 'img/card-01.jpg')) + '"></div>' +
         '<div class="mmeta"><span class="mlab" id="mc-lab">' + esc(it.label || '') + '</span>' +
         '<b id="mc-title">' + esc(it.title || T('Your title', 'العنوان بتاعك')) + '</b>' +
         '<span class="msub" id="mc-sub">' + esc(it.subtitle || '') + '</span>' +
@@ -695,6 +777,9 @@
       '</div></div>' +
       '<div class="field"><label for="f-video">' + esc(T('Video — YouTube or Vimeo link, or upload an mp4', 'الفيديو — لينك يوتيوب أو فيميو، أو ارفع mp4')) + '</label>' +
       '<input id="f-video" value="' + esc(it.video || '') + '" placeholder="https://youtu.be/…"></div>' +
+      '<div class="field"><label for="f-account">' + esc(T('Account handle (for Instagram numbers)', 'اسم الحساب (لأرقام إنستجرام)')) + '</label>' +
+      '<input id="f-account" value="' + esc(it.account || '') + '" placeholder="@client.account" dir="ltr">' +
+      '<p class="hint" style="margin:6px 0 0">' + esc(T('Only needed for Instagram: the post is matched by this handle and its own link, never by guessing.', 'محتاج لإنستجرام بس: البوست بيتطابق بالاسم واللينك، من غير تخمين.')) + '</p></div>' +
       '<p class="vstate" id="vstate"></p>' +
       '<div class="filepick"><label class="btn gh">' + esc(T('Upload video', 'ارفع فيديو')) + '<input type="file" accept="video/mp4,video/webm,video/quicktime" id="filev"></label>' +
       '<label class="btn gh">' + esc(T('Upload poster', 'ارفع صورة غلاف')) + '<input type="file" accept="image/*" id="file"></label>' +
@@ -743,7 +828,7 @@
     const val = id => w.querySelector('#' + id).value.trim();
     const grab = () => ({
       id: it.id || ('i' + Date.now().toString(36)), created: it.created || new Date().toISOString(), label: val('f-label'), title: val('f-title'), subtitle: val('f-sub'),
-      image: val('f-img'), video: val('f-video'), link: val('f-link'), duration: val('f-dur'),
+      image: val('f-img'), video: val('f-video'), link: val('f-link'), duration: val('f-dur'), account: val('f-account'),
       published: val('f-pub') === '1',
       category: (() => { const sel = w.querySelector('#f-cat'); return sel && sel.value !== '__new' ? sel.value : ''; })(),
       pinned: !!(w.querySelector('#f-pin') && w.querySelector('#f-pin').checked),
@@ -835,7 +920,9 @@
           : lastReason === 'no-image'
             ? T('That link gave no preview image. Paste an image address in the poster field, or upload one.', 'اللينك ده مفيهوش صورة معاينة. الصق لينك صورة في خانة الغلاف، أو ارفع واحدة.')
             : T('No still came back from that link — the card keeps the placeholder, and saving is not blocked.', 'مفيش فريم رجع من اللينك ده — الكارت بيفضل على الصورة المبدئية، والحفظ مش متوقف.');
-        say(why);
+        /* the link's own metadata note wins: the poster line is the smaller news and must not
+           overwrite a note that already says which fields the platform could not give */
+        if (!(note && note.textContent.trim())) say(why);
       }
       return got;
     };
@@ -845,16 +932,19 @@
        himself is never overwritten, and a link that answers with nothing leaves the form as it
        was. */
     const autoVal = {};
+    /* returns true only when it actually wrote something, so the note can say "kept your words"
+       instead of claiming a fill that never happened */
     const fillOne = (id, v) => {
       const val = String(v || '').trim();
-      if (!val) return;
+      if (!val) return false;
       const el = w.querySelector('#' + id);
-      if (!el) return;
+      if (!el) return false;
       const cur = String(el.value || '').trim();
-      if (cur && cur !== autoVal[id]) return;   /* his own words stay his own */
+      if (cur && cur !== autoVal[id]) return false;   /* his own words stay his own */
       el.value = val;
       autoVal[id] = val;
       el.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
     };
     let metaSeq = 0;
     const fetchMeta = async link => {
@@ -870,20 +960,63 @@
       if (my !== metaSeq) return;
       const empty = !d || (!d.title && !d.titleAr && !d.subtitle && !d.subtitleAr && !d.duration);
       if (!d || !d.ok || empty) {
-        if (note) note.textContent = T('That link gave no title, description or duration to fill.', 'اللينك ده مفيهوش عنوان أو وصف أو مدة تتسحب.');
+        /* a platform that will not publish the text is not the same as a link that has none, and the
+           panel says which one it is instead of one vague line for both */
+        const why = d && d.reason === 'needs-api-key'
+          ? T('YouTube gives the title only until a Data API key is added in the script properties.', 'يوتيوب بيدي العنوان بس لحد ما يتضاف مفتاح Data API في خصائص السكربت.')
+          : d && d.reason === 'needs-meta-token'
+            ? T('Instagram and Facebook need an app token before they hand over any text.', 'إنستجرام وفيسبوك محتاجين توكن تطبيق قبل ما يدّوا أي نص.')
+            : d && d.reason === 'not-published'
+              ? T('TikTok does not publish the caption to other sites.', 'تيك توك مش بينشر الكابشن لموقع تاني.')
+              : T('That link gave no title, description or duration to fill.', 'اللينك ده مفيهوش عنوان أو وصف أو مدة تتسحب.');
+        if (note) {
+          const bare = /instagram\.com/i.test(link) && !String((w.querySelector('#f-account') || {}).value || '').trim();
+          note.textContent = bare
+            ? T('Instagram does not publish the caption or the numbers for a bare link. Add the account handle above so the numbers can be read for that post.',
+                'إنستجرام مش بينشر الكابشن ولا الأرقام للينك لوحده. ضيف اسم الحساب فوق عشان الأرقام تتقرا للبوست ده.')
+            : why;
+        }
         return;
       }
-      if (note) note.textContent = T('Info filled from the video link.', 'البيانات اتملت من لينك الفيديو.');
-      fillOne('f-title', d.title);
-      fillOne('f-title-ar', d.titleAr);
-      fillOne('f-sub', d.subtitle);
-      fillOne('f-sub-ar', d.subtitleAr);
-      fillOne('f-dur', d.duration);
-      if (d.views) fillOne('f-views', String(d.views));
-      if (d.likes) fillOne('f-likes', String(d.likes));
-      if (d.comments) fillOne('f-comments', String(d.comments));
-      if (d.shares) fillOne('f-shares', String(d.shares));
+      /* a source that gives only part of the answer says so, so an empty field is never read as a
+         field he forgot */
+      const miss = Array.isArray(d.missing) ? d.missing : [];
+      const nameOf = f => ({ description: T('description', 'الوصف'), duration: T('duration', 'المدة'), views: T('views', 'المشاهدات'), likes: T('likes', 'الإعجابات'), comments: T('comments', 'التعليقات') }[f] || f);
+      let wrote = 0;
+      if (fillOne('f-title', d.title)) wrote++;
+      if (fillOne('f-title-ar', d.titleAr)) wrote++;
+      if (fillOne('f-sub', d.subtitle)) wrote++;
+      if (fillOne('f-sub-ar', d.subtitleAr)) wrote++;
+      if (fillOne('f-dur', d.duration)) wrote++;
+      if (d.views && fillOne('f-views', String(d.views))) wrote++;
+      if (d.likes && fillOne('f-likes', String(d.likes))) wrote++;
+      if (d.comments && fillOne('f-comments', String(d.comments))) wrote++;
+      if (d.shares && fillOne('f-shares', String(d.shares))) wrote++;
+      if (note) {
+        if (!wrote) note.textContent = T('Your own words are kept — nothing was overwritten.', 'كلامك هو اللي فاضل — مفيش حاجة اتكتبت فوقه.');
+        else if (miss.length) note.textContent = T('Info filled. Not published by this platform: ', 'البيانات اتملت. المنصة دي مش بتنشر: ') + miss.map(nameOf).join('، ');
+        else note.textContent = T('Info filled from the video link.', 'البيانات اتملت من لينك الفيديو.');
+      }
       paintCard();
+    };
+    /* instagram.com/<handle>/reel/<code>/ carries the account in the path: it is read straight from
+       the link he pasted. A bare /reel/<code>/ link has no handle anywhere, so the field stays empty
+       and the note says what that costs him. */
+    const handleFromUrl = u => {
+      const m = String(u || '').match(/instagram\.com\/([A-Za-z0-9._]{2,30})\/(?:p|reel|tv|reels)\//i);
+      if (!m) return '';
+      const h = m[1];
+      return /^(p|reel|reels|tv|explore|accounts|stories|about|developer)$/i.test(h) ? '' : h;
+    };
+    const fillHandle = link => {
+      const el = w.querySelector('#f-account');
+      if (!el) return false;
+      if (String(el.value || '').trim()) return false;   /* his own value stays */
+      const h = handleFromUrl(link);
+      if (!h) return false;
+      el.value = h;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
     };
     const vField = w.querySelector('#f-video');
     const triggerFetch = () => {
@@ -891,6 +1024,7 @@
       clearTimeout(metaTimer);
       const u = vField.value.trim();
       if (!/^https?:\/\//i.test(u)) return;
+      fillHandle(u);
       metaTimer = setTimeout(() => fetchMeta(u), 900);
       if (w.querySelector('#f-img').value) return;
       posterTimer = setTimeout(() => fetchPoster(u), 900);
@@ -932,7 +1066,7 @@
       }).catch(() => {
         if (s) s.textContent = T('Could not take a poster — the card keeps the placeholder until you add one', 'مقدرتش أطلع غلاف — الكارت بيفضل على الصورة المبدئية لحد ما ترفع واحدة');
         const pick = w.querySelector('#pick');
-        if (pick && !w.querySelector('#f-img').value) pick.innerHTML = '<img class="fallback" alt="" src="img/card-01.jpg"><span class="ph">' + esc(T('Placeholder — upload a poster', 'صورة مبدئية — ارفع غلاف')) + '</span>';
+        if (pick && !w.querySelector('#f-img').value) pick.innerHTML = '<img class="fallback" alt="" src="' + esc(assetUrl('img/card-01.jpg')) + '"><span class="ph">' + esc(T('Placeholder — upload a poster', 'صورة مبدئية — ارفع غلاف')) + '</span>';
       });
     }
     w.querySelector('#grab').onclick = () => {
@@ -1076,7 +1210,7 @@
       try {
         if (apiUrl()) { const d = await api('/api/admin/item', 'POST', { item: obj }); if (d.item && d.item.id) obj.id = d.item.id; }
         clearDraft(isNew ? 'new' : it.id);
-        t.done(T('Saved', 'تم الحفظ'), obj.title);
+        t.done(T('Saved', 'اتحفظ'), obj.title);
         closeIt();
       } catch (err) {
         touched(); btn.disabled = false;
@@ -1172,6 +1306,11 @@
     sheet(T('Sections', 'الأقسام'), '',
       '<p class="hint">' + esc(T('The slider shows vertical (9:16) work only, the five newest. A horizontal cut stays in the gallery. A pinned item keeps its place and is not pushed out by newer ones; five pinned at most.', 'السلايدر بياخد الفيديوهات الطولية (9:16) بس، آخر ٥. أي شغل عريض بيفضل في المعرض. المثبّت بيفضل مكانه ومش بينزل لما ترفع جديد، و٥ مثبتين بالكتير.')) + '</p>' +
       '<div class="hlist">' + (newest.length ? newest.map((k, i) => '<div class="hrow"><span class="num">' + (i + 1) + '</span><span class="ttl">' + esc(itTitle(k.it)) + (k.it.pinned ? ' <b style="color:var(--o)">' + esc(T('pinned', 'مثبّت')) + '</b>' : '') + '</span></div>').join('') : '<p class="hint">' + esc(T('No work yet.', 'مفيش شغل لسه.')) + '</p>') + '</div>' +
+      (st.items.some(i => i.published === false)
+        ? '<p class="hint" style="margin-top:14px">' + esc(T('Hidden from the site (still here, not deleted):', 'مخفي من الموقع (لسه موجود، مش متمسوح):')) + '</p>' +
+          '<div class="hlist">' + st.items.filter(i => i.published === false).map((it, i) => '<div class="hrow"><span class="num">' + (i + 1) + '</span><span class="ttl">' + esc(itTitle(it)) + '</span>' +
+            '<button class="btn gh sm" type="button" data-hid="' + esc(it.id) + '">' + esc(T('Edit', 'عدّل')) + '</button></div>').join('') + '</div>'
+        : '') +
       '<div class="sheetfoot"><button class="btn pri" type="button" id="introopen">' + esc(T('Intro', 'المقدمة')) + '</button>' +
       '<button class="btn gh" type="button" id="catopen">' + esc(T('Categories', 'الأقسام')) + '</button>' +
       '<button class="btn gh" type="button" id="aboutopen">' + esc(T('About page', 'صفحة عني')) + '</button>' +
@@ -1180,6 +1319,8 @@
         w.querySelector('#introopen').onclick = () => { close(); introSheet(); };
         w.querySelector('#catopen').onclick = () => { close(); categoriesSheet(); };
         w.querySelector('#aboutopen').onclick = () => { close(); aboutSheet(); };
+        /* a hidden work has no pencil on the grid any more, so this is the way back into it */
+        w.querySelectorAll('[data-hid]').forEach(b => b.onclick = () => { close(); editItem(b.dataset.hid); });
       });
   }
 
@@ -1196,7 +1337,7 @@
       '<textarea id="in-ic' + i + '-ar" rows="3">' + esc(((ic.ar || {}).lines || []).join('\n')) + '</textarea></div>').join('');
     sheet(T('Intro', 'المقدمة'),
       T('The block above the slider: his photo, name and one line. On a phone the photo sits above the text.', 'البلوك اللي فوق السلايدر: صورته واسمه وسطر واحد. على الموبايل الصورة فوق الكلام.'),
-      '<div class="thumbpick" id="in-pick">' + (s0.introPhoto ? '<img alt="" src="' + esc(s0.introPhoto) + '">' : '<span class="ph">' + esc(T('No photo yet — the block shows the words only', 'مفيش صورة لسه — البلوك بيوري الكلام بس')) + '</span>') + '</div>' +
+      '<div class="thumbpick" id="in-pick">' + (s0.introPhoto ? '<img alt="" src="' + esc(assetUrl(s0.introPhoto)) + '">' : '<span class="ph">' + esc(T('No photo yet — the block shows the words only', 'مفيش صورة لسه — البلوك بيوري الكلام بس')) + '</span>') + '</div>' +
       '<div class="filepick"><label class="btn gh">' + esc(T('Upload photo', 'ارفع صورة')) + '<input type="file" accept="image/*" id="in-file"></label>' +
       '<button class="btn gh" type="button" id="in-clear">' + esc(T('Clear photo', 'امسح الصورة')) + '</button></div>' +
       field('in-photo', T('Photo URL', 'لينك الصورة'), s0.introPhoto) +
@@ -1245,7 +1386,7 @@
           try {
             if (apiUrl()) await api('/api/admin/settings', 'POST', { settings: out });
             st.settings = out; refreshPublic();
-            toast({ title: T('Saved', 'تم الحفظ') }).done();
+            toast({ title: T('Saved', 'اتحفظ') }).done();
             setTimeout(close, 350);
           } catch (err) { const m = w.querySelector('#in-msg'); m.style.color = '#ff8f7a'; m.textContent = err.message; }
         };
@@ -1257,22 +1398,22 @@
     const s0 = st.settings, ar0 = s0.ar || {};
     /* the fields open on exactly what the page shows: the shipped defaults, then anything he saved */
     const EN_DEF = {
-      hello: 'HELLO.',
-      intro: 'I cut ads, campaigns and long-form pieces for brands and creators.',
-      bio: 'I am a video editor. I take the footage a shoot leaves behind and turn it into something with a rhythm: ad spots, social campaigns, brand films and the occasional documentary cut.\n\nEvery job starts with the story, then finds the pace, then the grade, so the picture and the sound land together instead of competing.',
+      hello: 'Video editor, start to finish.',
+      intro: 'Reels, ads, campaigns and documentary work for brands, creators and agencies, short form and long.',
+      bio: 'Every project starts with the story: what it needs to say, who it is for, and where it will be watched. Then the rhythm. Then the grade, so picture and sound land together rather than compete.\n\nThe cut, the grade and the sound stay with me. You get the delivery file in whatever shape each platform needs.',
       education: 'Year — year | What you studied | Where you studied',
       experience: 'Year — now | Your role | Who you worked with',
       skills: 'Premiere Pro, DaVinci Resolve, After Effects, Photoshop, Audition',
-      cards: 'Ads and campaigns | ../works/\nLong form | ../works/\nColour | ../works/\nSound | ../works/'
+      cards: 'Reels & short form\nAd campaigns\nBrand films\nMotion & effects'
     };
     const AR_DEF = {
-      hello: 'أهلاً.',
-      intro: 'بمنتج إعلانات وكامبينات وحاجات طويلة للبراندات وصنّاع المحتوى.',
-      bio: 'أنا مونتير. باخد المادة اللي بتفضل من التصوير وأحوّلها لحاجة لها إيقاع: إعلانات، كامبينات سوشيال، براند فيلمز، وكام فيلم وثائقي.\n\nكل شغلانة بتبدأ من الحكاية، وبعدين الإيقاع، وبعدين التلوين، عشان الصورة والصوت يوصلوا مع بعض.',
+      hello: 'مونتير فيديو، من الأول للآخر.',
+      intro: 'ريلز وإعلانات وكامبينات وأفلام وثائقية للبراندات وصنّاع المحتوى والوكالات، قصير وطويل.',
+      bio: 'كل شغل بيبدأ من الحكاية: بتقول إيه، ولمين، وهتتشاف فين. وبعدين الإيقاع، وبعدين التلوين، عشان الصورة والصوت يوصلوا مع بعض مش يتنافسوا.\n\nوبعمل المونتاج والتلوين والصوت بنفسي، وبتاخد ملف التسليم بالشكل اللي كل منصة محتاجاه.',
       education: 'سنة — سنة | اللي درسته | مكان الدراسة',
       experience: 'سنة — دلوقتي | دورك | اللي اشتغلت معاه',
       skills: 'بريمير برو، دافنشي ريزولف، أفتر إفكتس، فوتوشوب، أوديشن',
-      cards: 'إعلانات وكامبينات | ../works/\nحاجات طويلة | ../works/\nتلوين | ../works/\nصوت | ../works/'
+      cards: 'ريلز وشورت فورم\nكامبينات إعلانية\nبراند فيلمز\nموشن وإفكتس'
     };
     const A = Object.assign({}, EN_DEF, s0.about || {}), AA = Object.assign({}, AR_DEF, ar0.about || {});
     const IM = Object.assign({}, A.images || {}), IMA = Object.assign({}, AA.images || {});
@@ -1282,26 +1423,25 @@
     sheet(T('About page', 'صفحة عني'),
       T('Every word and every image on the About page. Lists take one entry per line, written as: year | what | where.', 'كل كلمة وكل صورة في صفحة عني. القوايم سطر لكل مدخل، مكتوب كده: السنة | إيه | فين.'),
       '<h5 class="langhead">' + esc(T('Images', 'الصور')) + '</h5>' +
-      '<p class="hint">' + esc(T('The cut-out portrait sits on the orange shape at the top, the duotone is the treated version, and the band is the wide strip further down.', 'صورة الشخص المقصوصة بتقعد على الشكل البرتقالي فوق، والدويتون هي النسخة المعالَجة، والشريط هو الصورة العريضة تحت.')) + '</p>' +
-      fi('ab-img-hero', T('Cut-out portrait', 'الصورة المقصوصة'), IM.hero || '../img/about-hero.png') +
-      fi('ab-img-dup', T('Duotone image', 'صورة الدويتون'), IM.duotone || '../img/about-duotone.png') +
-      fi('ab-img-band', T('Wide band image', 'الشريط العريض'), IM.band || '../img/about-band.png') +
+      '<p class="hint">' + esc(T('The cut-out portrait sits on the orange shape at the top of the page. A transparent PNG works best.', 'الصورة المقصوصة بتقعد على الشكل البرتقالي في أول الصفحة. الأفضل PNG بخلفية شفافة.')) + '</p>' +
+      fi('ab-img-hero', T('Cut-out portrait', 'الصورة المقصوصة'), IM.hero || '../img/about-hero.webp') +
       '<h5 class="langhead">' + esc(T('English', 'إنجليزي')) + '</h5>' +
       field('ab-hello', T('The big word', 'الكلمة الكبيرة'), A.hello || 'HELLO.') +
       field('ab-intro', T('One line under it', 'سطر واحد تحتها'), A.intro) +
       ta('ab-bio', T('The bio — leave a blank line between paragraphs', 'النص — سيب سطر فاضي بين الفقرات'), A.bio, 6) +
       ta('ab-edu', T('Education — year | what | where', 'التعليم — السنة | إيه | فين'), A.education, 3) +
       ta('ab-exp', T('Working experience — year | role | where', 'الخبرة — السنة | الدور | فين'), A.experience, 3) +
+      '<p class="hint" id="ab-eduhint">' + esc(T('Education and experience stay off the page while both are empty. One line in either box and the section appears.', 'التعليم والخبرة مش ظاهرين في الصفحة طول ما الاتنين فاضيين. سطر واحد في أي خانة والقسم بيظهر.')) + '</p>' +
       field('ab-skills', T('Software — separate with commas', 'البرامج — افصل بفاصلة'), A.skills) +
-      ta('ab-cards', T('The category cards — name | link', 'كروت الأقسام — الاسم | اللينك'), A.cards, 4) +
+      ta('ab-cards', T('The four cards — one name per line. They are labels, not links.', 'الكروت الأربعة — اسم في كل سطر. دي عناوين مش لينكات.'), A.cards, 4) +
       '<h5 class="langhead">' + esc(T('Arabic', 'عربي')) + '</h5>' +
       field('ab-hello-ar', T('The big word', 'الكلمة الكبيرة'), AA.hello) +
       field('ab-intro-ar', T('One line under it', 'سطر واحد تحتها'), AA.intro) +
       ta('ab-bio-ar', T('The bio', 'النص'), AA.bio, 6) +
-      ta('ab-edu-ar', T('Education', 'التعليم'), AA.education, 3) +
-      ta('ab-exp-ar', T('Working experience', 'الخبرة'), AA.experience, 3) +
+      ta('ab-edu-ar', T('Education — leave empty to keep the section hidden', 'التعليم — سيبها فاضية عشان القسم يفضل مخفي'), AA.education, 3) +
+      ta('ab-exp-ar', T('Working experience — leave empty to keep it hidden', 'الخبرة — سيبها فاضية عشان تفضل مخفية'), AA.experience, 3) +
       field('ab-skills-ar', T('Software', 'البرامج'), AA.skills) +
-      ta('ab-cards-ar', T('The category cards', 'كروت الأقسام'), AA.cards, 4) +
+      ta('ab-cards-ar', T('The four cards — one name per line, labels not links', 'الكروت الأربعة — اسم في كل سطر، عناوين مش لينكات'), AA.cards, 4) +
       '<h5 class="langhead">' + esc(T('Contact on this page', 'التواصل في الصفحة دي')) + '</h5>' +
       field('ab-mail', T('Email', 'الإيميل'), s0.email) +
       field('ab-phone', T('Phone', 'التليفون'), s0.phone) +
@@ -1317,7 +1457,7 @@
           return () => (inp ? inp.value.trim() : '');
         };
         const g = {
-          hero: wire('ab-img-hero'), dup: wire('ab-img-dup'), band: wire('ab-img-band'),
+          hero: wire('ab-img-hero'),
           hello: wire('ab-hello'), intro: wire('ab-intro'), bio: wire('ab-bio'), edu: wire('ab-edu'), exp: wire('ab-exp'), skills: wire('ab-skills'), cards: wire('ab-cards'),
           helloAr: wire('ab-hello-ar'), introAr: wire('ab-intro-ar'), bioAr: wire('ab-bio-ar'), eduAr: wire('ab-edu-ar'), expAr: wire('ab-exp-ar'), skillsAr: wire('ab-skills-ar'), cardsAr: wire('ab-cards-ar'),
           mail: wire('ab-mail'), phone: wire('ab-phone')
@@ -1326,17 +1466,17 @@
           e.preventDefault();
           const about = Object.assign({}, A, {
             hello: g.hello(), intro: g.intro(), bio: g.bio(), education: g.edu(), experience: g.exp(), skills: g.skills(), cards: g.cards(),
-            images: { hero: g.hero(), duotone: g.dup(), band: g.band() }
+            images: { hero: g.hero() }
           });
           const aboutAr = Object.assign({}, AA, {
             hello: g.helloAr(), intro: g.introAr(), bio: g.bioAr(), education: g.eduAr(), experience: g.expAr(), skills: g.skillsAr(), cards: g.cardsAr(),
-            images: { hero: g.hero(), duotone: g.dup(), band: g.band() }
+            images: { hero: g.hero() }
           });
           const out = Object.assign({}, s0, { email: g.mail(), phone: g.phone(), about: about, ar: Object.assign({}, ar0, { about: aboutAr }) });
           try {
             if (apiUrl()) await api('/api/admin/settings', 'POST', { settings: out });
             st.settings = out; refreshPublic();
-            toast({ title: T('Saved', 'تم الحفظ') }).done();
+            toast({ title: T('Saved', 'اتحفظ') }).done();
             setTimeout(close, 350);
           } catch (err) { const m = w.querySelector('#ab-msg'); m.style.color = '#ff8f7a'; m.textContent = err.message; }
         };
@@ -1371,7 +1511,7 @@
     }
     if (on) {
       toast({
-        title: T('Edit on the page', 'عدّل على الصفحة'),
+        title: T('Edit on the page', 'تعديل الصفحة'),
         note: T('Click any heading or line with an orange box and type. Press the button again to save and close.', 'دوس على أي عنوان أو سطر عليه إطار برتقالي واكتب. دوس الزرار تاني عشان تحفظ وتقفل.')
       });
     } else {
@@ -1428,7 +1568,7 @@
     const t = toast({ title: T('Saving…', 'بيحفظ…'), progress: .4 });
     try {
       if (apiUrl()) await api('/api/admin/settings', 'POST', { settings: out });
-      t.done(T('Saved', 'تم الحفظ'));
+      t.done(T('Saved', 'اتحفظ'));
       if (close) setTimeout(close, 350);
       drawBar();
     } catch (e) {
@@ -2058,14 +2198,14 @@
     set('dashrefreshtext', T2('Refresh numbers', 'حدّث الأرقام'));
     const rail = document.getElementById('drail');
     if (rail) {
-      const names = [T2('Dashboard', 'الداشبورد'), T2('Gallery', 'المعرض'), T2('About', 'عني'), T2('Contact', 'تواصل')];
+      const names = [T2('Dashboard', 'الأرقام'), T2('Gallery', 'المعرض'), T2('About', 'عني'), T2('Contact', 'تواصل')];
       rail.querySelectorAll('a').forEach((a, i) => { if (names[i]) { a.setAttribute('aria-label', names[i]); a.title = names[i]; } });
       const bs = rail.querySelectorAll('button');
-      if (bs[0]) { bs[0].setAttribute('aria-label', T2('Account settings', 'إعدادات الحساب')); bs[0].title = T2('Account settings', 'إعدادات الحساب'); bs[0].onclick = () => accountSheet(); }
-      if (bs[1]) { bs[1].setAttribute('aria-label', T2('Log out', 'تسجيل خروج')); bs[1].title = T2('Log out', 'تسجيل خروج'); bs[1].onclick = () => logout(); }
+      if (bs[0]) { bs[0].setAttribute('aria-label', T2('Account settings', 'إعدادات حسابك')); bs[0].title = T2('Account settings', 'إعدادات حسابك'); bs[0].onclick = () => accountSheet(); }
+      if (bs[1]) { bs[1].setAttribute('aria-label', T2('Log out', 'اطلع')); bs[1].title = T2('Log out', 'اطلع'); bs[1].onclick = () => logout(); }
     }
     if (!st.in) {
-      set('dashtitle', T2('Dashboard', 'الداشبورد'));
+      set('dashtitle', T2('Dashboard', 'الأرقام'));
       set('dashhint', T2('Sign in from the site first.', 'سجّل الدخول من الموقع الأول.'));
       box.innerHTML = '<p class="hint">' + esc(T2('Sign in from the site first.', 'سجّل الدخول من الموقع الأول.')) + '</p>';
       return;
@@ -2121,7 +2261,7 @@
         '<path d="' + area + '" fill="url(#dasharea)"/><path d="' + d + '" fill="none" stroke="#fe502d" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>';
       const rowOf = w => {
         const it = itemOf(w.key);
-        const img = it && it.image ? '<img class="dthumb" src="' + esc(it.image) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span class="dthumb"></span>';
+        const img = it && it.image ? '<img class="dthumb" src="' + esc(assetUrl(it.image)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span class="dthumb"></span>';
         const draft = it && it.published === false;
         return '<tr><td><span class="dname">' + img + '<span>' + esc(nameOf(w.key)) + '</span></span></td>' +
           '<td class="ddate">' + esc(dfmt(w.last)) + '</td>' +
@@ -2196,7 +2336,8 @@
   }
 
   function boot() {
-    avatar(false);
+    /* signed in: the key stays hidden until the panel has confirmed the session */
+    if (getTok()) { const k = $('key'); if (k) k.classList.add('restoring'); } else avatar(false);
     wireBurger();
     /* the bar is part of the first paint: with a stored session it is drawn now, and the panel
        data fills it in when it arrives */

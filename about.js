@@ -4,6 +4,24 @@
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* the same placeholder guard the contact page uses: a fresh Sheet carries example.com, and this
+     page must not print or link an address nobody reads. Empty or fake -> nothing on the page. */
+  const PLACE = /(example\.|example$|\btest\b|placeholder|yourname|your-?email|xxx|\.invalid$|\.test$)/i;
+  const realEmail = v => {
+    const x = String(v || '').trim();
+    if (!x || PLACE.test(x)) return false;
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x)) return false;
+    const local = x.split('@')[0];
+    if (/^(hello|info|email|name|user|admin)$/i.test(local) && /example|test/i.test(x)) return false;
+    return true;
+  };
+  const realPhone = v => {
+    const d = String(v || '').replace(/\D/g, '');
+    if (d.length < 8 || d.length > 15) return false;
+    if (/^(0+|1+|1234567890|0123456789)$/.test(d)) return false;
+    return true;
+  };
+  const realHref = v => { try { const u = new URL(String(v || '')); return /^https?:$/.test(u.protocol) && !PLACE.test(u.hostname) && u.hostname.indexOf('.') > 0; } catch (e) { return false; } };
   const KEY = 'pf_api';
   const apiUrl = () => { try { return localStorage.getItem(KEY) || (window.SITE_CONFIG || {}).apiUrl || ''; } catch (e) { return (window.SITE_CONFIG || {}).apiUrl || ''; } };
   let lang = 'en';
@@ -12,24 +30,27 @@
   /* what a fresh install shows. The lists are written as "when | what | where", one per line,
      so the panel can edit them as plain text in both languages. */
   const EN_ABOUT = {
-    hello: 'HELLO.',
-    intro: 'I produce and edit video content for brands, creators and agencies — from short-form reels to full campaigns.',
-    bio: 'I am a video editor and producer. I handle everything from the first rough cut to the final colour grade and sound mix, so you get one person who owns the whole post-production pipeline.\n\nMy work covers social-first content — reels, stories, ad spots — as well as longer brand films and documentary pieces. Every project starts with understanding the story, then building the rhythm, then dialling in the grade, so picture and sound land together.\n\nI work fast, communicate clearly, and deliver files ready for every platform.',
+    /* the title says what he does, in his own voice: the same three verbs the rest of the site uses
+       (cut, grade, sound). No years, no client names, nothing that is not true today. */
+    hello: 'Video editor, start to finish.',
+    intro: 'Reels, ads, campaigns and documentary work for brands, creators and agencies, short form and long.',
+    bio: 'Every project starts with the story: what it needs to say, who it is for, and where it will be watched. Then the rhythm. Then the grade, so picture and sound land together rather than compete.\n\nThe cut, the grade and the sound stay with me. You get the delivery file in whatever shape each platform needs.',
     education: '',
     experience: '',
     skills: 'Premiere Pro, DaVinci Resolve, After Effects, CapCut, Photoshop, Audition',
-    images: { hero: '../img/about-hero.png', duotone: '../img/about-duotone.png', band: '../img/about-band.png' },
-    cards: 'Reels & short form | ../works/\nAd campaigns | ../works/\nBrand films | ../works/\nMotion & effects | ../works/'
+    images: { hero: '../img/about-hero.webp' },
+    cards: 'Reels & short form\nAd campaigns\nBrand films\nMotion & effects'
   };
   const AR_ABOUT = {
-    hello: 'أهلاً.',
-    intro: 'بنتج وبمنتج محتوى فيديو للبراندات وصنّاع المحتوى والوكالات — من ريلز قصيرة لكامبينات كاملة.',
-    bio: 'أنا مونتير ومنتج فيديو. بعمل كل حاجة من أول القص لحد التلوين والصوت، فبتتعامل مع شخص واحد ماسك كل الـ post-production.\n\nشغلي بيغطي المحتوى القصير — ريلز وستوريز وإعلانات — وكمان براند فيلمز وأفلام وثائقية. كل مشروع بيبدأ بفهم الحكاية، وبعدين بناء الإيقاع، وبعدين ظبط التلوين، عشان الصورة والصوت يوصلوا مع بعض.\n\nبشتغل بسرعة، بتواصل بوضوح، وبسلّم ملفات جاهزة لكل منصة.',
+    /* Arabic written for a portfolio, not a translation of the English line */
+    hello: 'مونتير فيديو، من الأول للآخر.',
+    intro: 'ريلز وإعلانات وكامبينات وأفلام وثائقية للبراندات وصنّاع المحتوى والوكالات، قصير وطويل.',
+    bio: 'كل شغل بيبدأ من الحكاية: بتقول إيه، ولمين، وهتتشاف فين. وبعدين الإيقاع، وبعدين التلوين، عشان الصورة والصوت يوصلوا مع بعض مش يتنافسوا.\n\nوبعمل المونتاج والتلوين والصوت بنفسي، وبتاخد ملف التسليم بالشكل اللي كل منصة محتاجاه.',
     education: '',
     experience: '',
     skills: 'بريمير برو، دافنشي ريزولف، أفتر إفكتس، كاب كت، فوتوشوب، أوديشن',
-    images: { hero: '../img/about-hero.png', duotone: '../img/about-duotone.png', band: '../img/about-band.png' },
-    cards: 'ريلز وشورت فورم | ../works/\nكامبينات إعلانية | ../works/\nبراند فيلمز | ../works/\nموشن وإفكتس | ../works/'
+    images: { hero: '../img/about-hero.webp' },
+    cards: 'ريلز وشورت فورم\nكامبينات إعلانية\nبراند فيلمز\nموشن وإفكتس'
   };
   let DATA = { settings: { email: '', phone: '', socials: [], about: EN_ABOUT, ar: { about: AR_ABOUT } } };
 
@@ -64,8 +85,10 @@
     const brand = 'SHAHIN VISUALS';
     document.title = brand + (isAr() ? ' — عني' : ' — about');
     $('brand').textContent = brand;
-    const navAr = ['الرئيسية', 'المعرض', 'عني', 'تواصل'], navEn = ['Home', 'Gallery', 'About', 'Contact'];
-    document.querySelectorAll('#links a').forEach((x, i) => { x.textContent = isAr() ? navAr[i] : navEn[i]; });
+    /* by id, never by position: the panel adds a Clients link while signed in, and a positional
+       relabel handed it the Contact word */
+    const navMap = { navwork: ['Home', 'الرئيسية'], navgallery: ['Gallery', 'المعرض'], navabout: ['About', 'عني'], navclients: ['Clients', 'العملاء'] };
+    Object.keys(navMap).forEach(id => { const el = document.getElementById(id); if (el) el.textContent = isAr() ? navMap[id][1] : navMap[id][0]; });
     $('abeyebrow').textContent = isAr() ? 'عني' : 'About';
     $('abhello').textContent = a.hello || '';
     $('abintro').textContent = a.intro || '';
@@ -94,24 +117,25 @@
     $('abedu').closest('.abgrid2').hidden = !eduHTML && !expHTML;
     $('abskills').innerHTML = String(a.skills || '').split(/[,،]/).map(x => x.trim()).filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('');
     const contact = [];
-    if (s.email) contact.push('<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m4.5 8 7.5 5 7.5-5"/></svg><a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a></li>');
-    if (s.phone) contact.push('<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h3l1.5 4-2 1.5a10 10 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7 2 2 0 0 1 6 3.5z"/></svg><a href="tel:' + esc(String(s.phone).replace(/\s+/g, '')) + '" dir="ltr">' + esc(s.phone) + '</a></li>');
+    if (realEmail(s.email)) contact.push('<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m4.5 8 7.5 5 7.5-5"/></svg><a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a></li>');
+    if (realPhone(s.phone)) contact.push('<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h3l1.5 4-2 1.5a10 10 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7 2 2 0 0 1 6 3.5z"/></svg><a href="tel:' + esc(String(s.phone).replace(/\s+/g, '')) + '" dir="ltr">' + esc(s.phone) + '</a></li>');
     /* the same social links the home page carries, from the same setting */
     (Array.isArray(s.social) ? s.social : []).filter(x => x && x.label).forEach(x => {
       const url = x.href || '';
-      if (!url || url === '#') return;   /* a link with no address is a dead link */
+      if (!realHref(url)) return;   /* no address, a bare '#', or a placeholder host: not shown */
       const ext = url !== '#' ? ' target="_blank" rel="noopener"' : '';
       contact.push('<li>' + socialIcons + '<a href="' + esc(url) + '"' + ext + '>' + esc(x.label) + '</a></li>');
     });
-    $('abcontact').innerHTML = contact.join('') || '<li>' + esc(isAr() ? 'ضيف إيميلك من الإدارة' : 'Add your email from the panel') + '</li>';
-    const band = (a.images || {}).band;
-    $('abband').parentNode.hidden = !band;
-    if (band) $('abband').src = band;
+    /* no real address and no live link -> the whole block goes, heading included, rather than an
+       empty heading or a note meant for the panel showing up on the page */
+    $('abcontact').innerHTML = contact.join('');
+    const ctWrap = $('abcontact').closest('.abcontact');
+    if (ctWrap) ctWrap.hidden = !contact.length;
+    /* a visual summary of what he works on. Nothing here opens anything: no href, no pointer, no
+       hover lift. The gallery is reached from the nav. */
     $('abcards').innerHTML = lines(a.cards).map((row, i) => {
-      const p = parts(row);
-      const label = p[0] || '';
-      const href = p[1] || '../works/';
-      return '<a class="abcard" href="' + esc(href) + '"><span class="abico">' + ICONS[i % ICONS.length] + '</span><b>' + esc(label) + '</b></a>';
+      const label = parts(row)[0] || '';
+      return '<div class="abcard static"><span class="abico">' + ICONS[i % ICONS.length] + '</span><b>' + esc(label) + '</b></div>';
     }).join('');
     $('cta').textContent = isAr() ? 'تواصل معايا' : 'Get in touch';
     $('langbtn').textContent = isAr() ? 'English' : 'العربية';

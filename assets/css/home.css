@@ -157,6 +157,16 @@ html[lang=ar] .wlabel{font-family:var(--ar);letter-spacing:0;font-size:.82rem}
 .copy.out{opacity:0;transform:translateY(-8px);transition:opacity .22s,transform .22s}
 html[lang=ar] .copy .stitle{letter-spacing:0;line-height:1.22;text-transform:none}
 
+/* the words around the cards keep their space whether or not a slide uses them. The slider used to
+   change height per slide (a stats line appearing, a one-line subtitle), which moved the fan and the
+   two arrows up and down every time he changed the video. */
+.wlabel[hidden]{display:block;visibility:hidden}
+.wlabel{min-height:1.2em}
+.copy .stitle{min-height:2.15em}
+html[lang=ar] .copy .stitle{min-height:2.6em}
+#wstats[hidden]{display:flex;visibility:hidden}
+#wstats{min-height:1.6em}
+#sub{min-height:3.3em}
 .sldbot{position:relative}
 .sldbot::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,120%);height:calc(100% + 34px);
   pointer-events:none;background:radial-gradient(ellipse at center,rgba(7,8,10,.72) 0%,rgba(7,8,10,.45) 45%,rgba(7,8,10,0) 72%)}

@@ -108,6 +108,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .iconbtn.key{border:1px solid rgba(246,242,236,.22);background:rgba(255,255,255,.05)}
 .iconbtn.key:hover{border-color:var(--o);background:rgba(254,80,45,.16);color:#fff}
 .iconbtn.key svg{width:17px;height:17px;stroke-width:2}
+/* signed in, before the panel has confirmed the session: no editing key on screen */
+.iconbtn.key.restoring{visibility:hidden;pointer-events:none}
 .langbtn{font:600 .68rem var(--ui);letter-spacing:.12em;padding:7px 12px;border-radius:99px;color:rgba(246,242,236,.8);
   border:1px solid rgba(255,255,255,.2);transition:color var(--dur-fast),border-color var(--dur-fast),background var(--dur-fast)}
 .langbtn:hover{color:#fff;border-color:rgba(255,255,255,.5)}
